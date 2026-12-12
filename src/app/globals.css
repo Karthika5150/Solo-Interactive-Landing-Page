@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+:root {
+  --palmo-cream: #f8f8f0;
+  --palmo-earth: #463721;
+  --palmo-earth-deep: #2b2113;
+  --palmo-gold: #f4c430;
+  --palmo-gold-bright: #ffd84d;
+  --palmo-orange: #ea6d24;
+  --palmo-beetrlime: #9e1b44;
+  --palmo-lime: #88b023;
+}
+
+/* Lenis smooth scroll base rules */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+body {
+  background-color: var(--palmo-cream);
+  color: var(--palmo-earth);
+}
+
+.font-display {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+}
+
+.font-editorial {
+  font-family: var(--font-serif), Georgia, serif;
+}
+
+.font-digital {
+  font-family: var(--font-digital), ui-monospace, monospace;
+}
+
+.font-sans {
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+/* Native CSS Scroll-Driven Progress Indicator (with JS fallback) */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes sola-grow-progress {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .scroll-progress-native {
+      transform-origin: 0 50%;
+      animation: sola-grow-progress auto linear;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+/* Marquee animation honoring reduced motion */
+@keyframes sola-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.sola-marquee-track {
+  display: flex;
+  width: max-content;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sola-marquee-track[data-paused="false"] {
+    animation: sola-marquee 26s linear infinite;
+  }
+}
+
+/* 3D perspective & smooth 360 bottle-to-tin flip stage */
+.vessel-stage {
+  perspective: 1400px;
+}
+
+.vessel-rotator {
+  transform-style: preserve-3d;
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vessel-rotator {
+    transition: opacity 0.2s ease;
+  }
+}
