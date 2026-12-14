@@ -50,6 +50,116 @@ body {
   font-family: var(--font-sans), system-ui, sans-serif;
 }
 
+.font-neo {
+  font-family: var(--font-button), var(--font-sans), system-ui, sans-serif;
+}
+
+/* Neo-brutalist tactile button formats matching uploaded reference */
+.neo-btn {
+  font-family: var(--font-button), var(--font-sans), system-ui, sans-serif;
+  border: 2px solid #231b15;
+  border-radius: 6px;
+  box-shadow: 4px 4px 0px #231b15;
+  transition:
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.neo-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0px #231b15;
+}
+
+.neo-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0px 0px 0px #231b15;
+}
+
+.neo-btn:focus-visible,
+.neo-circle-btn:focus-visible,
+.neo-pill:focus-visible {
+  outline: 2px solid #231b15;
+  outline-offset: 3px;
+}
+
+.neo-circle-btn {
+  font-family: var(--font-button), var(--font-sans), system-ui, sans-serif;
+  border: 2px solid #231b15;
+  border-radius: 9999px;
+  box-shadow: 4px 4px 0px #231b15;
+  transition:
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.neo-circle-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0px #231b15;
+}
+
+.neo-circle-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0px 0px 0px #231b15;
+}
+
+.neo-pill {
+  font-family: var(--font-button), var(--font-sans), system-ui, sans-serif;
+  border: 2px solid #231b15;
+  border-radius: 6px;
+  box-shadow: 3px 3px 0px #231b15;
+  transition:
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.neo-pill:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px #231b15;
+}
+
+.neo-pill:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px #231b15;
+}
+
+/* Directional flavour content reveal animation */
+@keyframes flavor-slide-from-right {
+  from {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes flavor-slide-from-left {
+  from {
+    opacity: 0;
+    transform: translate3d(-28px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flavor-enter-next {
+    animation: flavor-slide-from-right 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .flavor-enter-prev {
+    animation: flavor-slide-from-left 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
 /* Native CSS Scroll-Driven Progress Indicator (with JS fallback) */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {
@@ -104,5 +214,129 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .vessel-rotator {
     transition: opacity 0.2s ease;
+  }
+}
+
+/* Preloader vertical moving tin columns */
+@keyframes tin-flow-up {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+@keyframes tin-flow-down {
+  from {
+    transform: translate3d(0, -50%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tin-col-flow-up {
+    animation-name: tin-flow-up;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+
+  .tin-col-flow-down {
+    animation-name: tin-flow-down;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+}
+
+/* Repeated SVG fruit liquid wave fill animation */
+@keyframes fruit-liquid-rise {
+  0% {
+    transform: translate3d(0, 78%, 0);
+  }
+  55% {
+    transform: translate3d(-25%, 10%, 0);
+  }
+  85% {
+    transform: translate3d(-50%, 6%, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 78%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fruit-svg-wave {
+    animation: fruit-liquid-rise 4.8s ease-in-out infinite;
+  }
+}
+
+/* Coconut Tree Auto Draw Line -> Color Fill Loop */
+@keyframes coconut-stroke-draw {
+  0% {
+    stroke-dashoffset: 100;
+    fill-opacity: 0;
+  }
+  42% {
+    stroke-dashoffset: 0;
+    fill-opacity: 0;
+  }
+  58% {
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
+  }
+  90% {
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 100;
+    fill-opacity: 0;
+  }
+}
+
+@keyframes coconut-line-only {
+  0% {
+    stroke-dashoffset: 100;
+  }
+  42%,
+  90% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: 100;
+  }
+}
+
+.coconut-anim .tree-draw-path {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  fill-opacity: 0;
+  animation: coconut-stroke-draw 6.2s ease-in-out infinite;
+  animation-delay: var(--draw-delay, 0s);
+}
+
+.coconut-anim .tree-draw-line {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: coconut-line-only 6.2s ease-in-out infinite;
+  animation-delay: var(--draw-delay, 0s);
+}
+
+.coconut-static .tree-draw-path,
+.coconut-static .tree-draw-line {
+  stroke-dasharray: none;
+  stroke-dashoffset: 0;
+  fill-opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coconut-anim .tree-draw-path,
+  .coconut-anim .tree-draw-line {
+    animation: none;
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
   }
 }

@@ -378,7 +378,7 @@ export default function PineappleCanvas({
               : "KEEP SCROLLING TO POUR"}
           </span>
           <span className="hidden sm:inline">
-            SOLA COLD-PRESS • PINEAPPLE • ORANGE • BEETRLIME
+            KAIA COLD-PRESS • PINEAPPLE • COCONUT • WATERMELON • LIME
           </span>
         </div>
       </div>

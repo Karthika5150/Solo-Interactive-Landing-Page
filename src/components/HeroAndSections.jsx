@@ -4,12 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
+  BRAND_FULL,
   CATALOG_PRODUCTS,
   STORY_PILLARS,
   TESTIMONIALS,
   TOTAL_FRAMES,
 } from "@/data/catalog";
-import HeroVesselShowcase from "./HeroVesselShowcase";
 import {
   FruitCutCanvas,
   FruitScoreSidebar,
@@ -18,166 +18,17 @@ import {
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function HeroSection({
-  onExploreBurst,
-  onShopClick,
-  onQuickAdd,
-  reducedMotion,
-}) {
-  const heroRef = useRef(null);
-
-  useEffect(() => {
-    const hero = heroRef.current;
-    if (!hero) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        "[data-hero-reveal]",
-        { y: 26, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.85,
-          stagger: 0.08,
-          ease: "power3.out",
-          clearProps: "transform",
-        },
-      );
-    }, hero);
-
-    return () => ctx.revert();
-  }, []);
-
-  return (
-    <section
-      ref={heroRef}
-      className="relative min-h-screen w-full bg-[#F8F8F0] text-[#463721] flex flex-col justify-between pt-24 pb-12 px-5 sm:px-10 lg:px-16 overflow-hidden"
-    >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 right-[-10%] h-[460px] w-[460px] rounded-full bg-[#F4C430]/25 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-[-8%] h-[360px] w-[360px] rounded-full bg-[#EA6D24]/15 blur-3xl"
-      />
-
-      {/* Top Metadata Strip */}
-      <div
-        data-hero-reveal
-        className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-b border-[#463721]/15 pb-4"
-      >
-        <div className="flex items-center gap-3">
-          <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#F4C430]" />
-          <span className="font-digital text-xs uppercase tracking-[0.22em]">
-            SOLA COLD-PRESSED CO.
-          </span>
-        </div>
-        <div className="flex items-center gap-5 font-digital text-[11px] uppercase tracking-[0.18em] text-[#463721]/75">
-          <span>PINEAPPLE</span>
-          <span>•</span>
-          <span>ORANGE</span>
-          <span>•</span>
-          <span className="text-[#9E1B44] font-bold">BEETRLIME</span>
-        </div>
-      </div>
-
-      {/* Main Split Hero: Editorial Headline Left + 360 Bottle/Tin Top-Right */}
-      <div className="relative z-10 my-auto py-8 lg:py-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-        <div className="lg:col-span-7">
-          <p
-            data-hero-reveal
-            className="font-digital text-xs uppercase tracking-[0.26em] text-[#8F6B13] mb-4"
-          >
-            GLASS & CHILLED TIN • HARVEST BATCH #048
-          </p>
-
-          <h1
-            data-hero-reveal
-            className="font-display text-[clamp(2.8rem,7.2vw,6.4rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.03em] text-[#463721]"
-          >
-            PARADISE
-            <span className="block font-editorial italic font-normal lowercase tracking-normal text-[#B58918] text-[1.06em] my-1">
-              cold-pressed
-            </span>
-            IN EVERY SIP.
-          </h1>
-
-          <p
-            data-hero-reveal
-            className="mt-6 max-w-xl text-base sm:text-lg leading-relaxed text-[#463721]/80"
-          >
-            Sun-ripened Golden Pineapple, Blood Orange, and ruby BeetrLime—cold
-            extracted at 600 MPa with zero added sugar. Hover the bottle to
-            preview our new chilled tin.
-          </p>
-
-          <div
-            data-hero-reveal
-            className="mt-8 flex flex-wrap items-center gap-4"
-          >
-            <button
-              type="button"
-              onClick={onExploreBurst}
-              className="rounded-full bg-[#463721] text-[#F8F8F0] px-7 py-4 font-digital text-xs font-bold uppercase tracking-[0.18em] transition-transform duration-200 hover:-translate-y-0.5 hover:bg-[#2B2113] cursor-pointer"
-            >
-              Watch The Burst ↓
-            </button>
-            <button
-              type="button"
-              onClick={onShopClick}
-              className="rounded-full border-2 border-[#463721] bg-[#F4C430] text-[#2B2113] px-7 py-4 font-digital text-xs font-bold uppercase tracking-[0.18em] transition-transform duration-200 hover:-translate-y-0.5 hover:bg-[#FFD84D] cursor-pointer"
-            >
-              Shop Flavors
-            </button>
-          </div>
-        </div>
-
-        {/* Hero Top-Right 360 Bottle -> Tin Showcase */}
-        <div data-hero-reveal className="lg:col-span-5">
-          <HeroVesselShowcase
-            onQuickAdd={onQuickAdd}
-            reducedMotion={reducedMotion}
-          />
-        </div>
-      </div>
-
-      {/* Bottom Stat Strip */}
-      <div
-        data-hero-reveal
-        className="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-4 border-t border-[#463721]/15 pt-5"
-      >
-        {[
-          { val: "100%", label: "RAW FRUIT PRESS" },
-          { val: "3 FLAVORS", label: "PINEAPPLE • ORANGE • BEETRLIME" },
-          { val: "0.0G", label: "ADDED SUGAR" },
-          { val: "24 HRS", label: "CHILLED DISPATCH" },
-        ].map((stat) => (
-          <div key={stat.label}>
-            <p className="font-digital text-xl sm:text-2xl font-bold text-[#463721]">
-              {stat.val}
-            </p>
-            <p className="font-digital text-[10px] uppercase tracking-[0.16em] text-[#463721]/65 mt-1">
-              {stat.label}
-            </p>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 export function MarqueeBanner() {
   const [paused, setPaused] = useState(false);
 
   const items = [
-    "GOLDEN PINEAPPLE",
-    "BLOOD ORANGE",
-    "BEETRLIME ELECTROLYTE",
-    "600 MPA COLD-PRESSED",
-    "CLASSIC GLASS & NEW TINS",
-    "ZERO ADDED SUGAR",
+    "WATERMELON COCONUT TIN",
+    "COCONUT LIME WATER TIN",
+    "EXTRA PURE COCONUT WATER",
+    "STRAWBERRY LIME TIN",
+    "ALL LIME ZEST TIN",
+    "HEALTH ABC LIME TIN",
+    "REAL DICED FRUIT BITS INSIDE",
   ];
 
   return (
@@ -214,9 +65,8 @@ export function MarqueeBanner() {
   );
 }
 
-export function ShopCollectionSection({ onAddToBag }) {
+export function ShopCollectionSection({ onAddToBag, onPreview3D }) {
   const [filter, setFilter] = useState("all");
-  const [vesselMap, setVesselMap] = useState({});
   const [packMap, setPackMap] = useState({});
 
   const filteredProducts =
@@ -224,7 +74,6 @@ export function ShopCollectionSection({ onAddToBag }) {
       ? CATALOG_PRODUCTS
       : CATALOG_PRODUCTS.filter((p) => p.category === filter);
 
-  const getVessel = (id) => vesselMap[id] || "bottle";
   const getPack = (id) => packMap[id] || 1; // 1 = 6-pack, 2 = 12-pack
 
   return (
@@ -236,10 +85,10 @@ export function ShopCollectionSection({ onAddToBag }) {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
           <div>
             <p className="font-digital text-xs uppercase tracking-[0.24em] text-[#8F6B13]">
-              E-COMMERCE CELLAR • CHILLED DELIVERY
+              TIN-ONLY CELLAR • REAL CUT FRUIT BITS + COCONUT WATER
             </p>
             <h2 className="mt-3 font-display text-4xl sm:text-6xl font-extrabold uppercase leading-[0.94] tracking-tight">
-              COLD-PRESSED{" "}
+              CHILLED TIN{" "}
               <span className="font-editorial italic font-normal lowercase text-[#B58918]">
                 lineup
               </span>
@@ -248,14 +97,18 @@ export function ShopCollectionSection({ onAddToBag }) {
 
           <div
             role="tablist"
-            aria-label="Filter cold-pressed flavors"
+            aria-label="Filter cold-pressed tin flavors"
             className="flex flex-wrap gap-2"
           >
             {[
-              { id: "all", label: "All Pressings" },
+              { id: "all", label: "All Tins" },
+              { id: "watermelon-coconut", label: "Watermelon Coco" },
+              { id: "coconut-lime", label: "Coconut Lime" },
+              { id: "extra-coconut-water", label: "Extra Coconut" },
+              { id: "strawberry-lime", label: "Strawberry Lime" },
+              { id: "all-lime", label: "All Lime" },
+              { id: "health-abc-lime", label: "Health ABC" },
               { id: "pineapple", label: "Pineapple" },
-              { id: "orange", label: "Orange" },
-              { id: "beetrlime", label: "BeetrLime" },
             ].map((tab) => {
               const active = filter === tab.id;
               return (
@@ -265,10 +118,10 @@ export function ShopCollectionSection({ onAddToBag }) {
                   type="button"
                   aria-selected={active}
                   onClick={() => setFilter(tab.id)}
-                  className={`rounded-full px-4 py-2 font-digital text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                  className={`neo-pill px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider cursor-pointer ${
                     active
-                      ? "bg-[#463721] text-[#F8F8F0]"
-                      : "border border-[#463721]/20 bg-white/70 text-[#463721] hover:border-[#463721]"
+                      ? "bg-[#231B15] text-[#FFD84D]"
+                      : "bg-white text-[#231B15] hover:bg-[#FFFDF5]"
                   }`}
                 >
                   {tab.label}
@@ -278,56 +131,60 @@ export function ShopCollectionSection({ onAddToBag }) {
           </div>
         </div>
 
-        {/* Product Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        {/* Product Grid (100% Real Photographed Chilled Aluminum Tins) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
           {filteredProducts.map((product) => {
-            const vessel = getVessel(product.id);
             const packMult = getPack(product.id);
-            const basePrice =
-              vessel === "tin" ? product.priceTin : product.priceBottle;
+            const basePrice = product.priceTin;
             const unitPackPrice =
               packMult === 2 ? Math.round(basePrice * 2 * 0.85) : basePrice;
-
-            const activeImg =
-              vessel === "tin" ? product.tinImage : product.bottleImage;
 
             return (
               <article
                 key={product.id}
-                className="group rounded-[2.2rem] border border-[#463721]/15 bg-white p-6 sm:p-8 shadow-[0_16px_50px_rgba(70,55,33,0.06)] flex flex-col justify-between transition-transform duration-300 hover:-translate-y-1"
+                className="group rounded-[2.2rem] border border-[#463721]/15 bg-white p-6 sm:p-7 shadow-[0_16px_50px_rgba(70,55,33,0.06)] flex flex-col justify-between transition-transform duration-300 hover:-translate-y-1"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2 mb-5">
+                  <div className="flex items-center justify-between gap-2 mb-4">
                     <span
                       className="rounded-full px-3 py-1 font-digital text-[10px] font-bold uppercase tracking-widest text-[#2B2113]"
                       style={{ backgroundColor: product.pillBg }}
                     >
                       {product.badge}
                     </span>
-                    <span className="font-digital text-xs font-bold text-[#463721]/70">
+                    <span className="font-digital text-[11px] font-bold text-[#463721]/70">
                       {product.nutrition.calories} KCAL •{" "}
                       {product.nutrition.potassium} K+
                     </span>
                   </div>
 
-                  {/* Studio Product Image with gentle hover 360° twist */}
-                  <div className="vessel-stage relative aspect-[4/3] w-full rounded-3xl bg-[#F8F8F0] overflow-hidden flex items-center justify-center p-4 mb-6">
+                  {/* Real Studio Product Photography Stage */}
+                  <div className="vessel-stage relative aspect-[4/3] w-full rounded-3xl bg-[#F8F8F0] overflow-hidden flex items-center justify-center p-4 mb-5">
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute h-40 w-40 rounded-full blur-2xl opacity-35 transition-transform duration-500 group-hover:scale-125"
+                      className="pointer-events-none absolute h-40 w-40 rounded-full blur-2xl opacity-30 transition-transform duration-500 group-hover:scale-125"
                       style={{ backgroundColor: product.accent }}
                     />
                     <img
-                      src={activeImg}
-                      alt={`${product.name} in ${vessel}`}
-                      className="relative z-10 h-[92%] w-[92%] object-contain mix-blend-multiply transition-transform duration-700 ease-out group-hover:scale-105"
+                      src={product.tinImage}
+                      alt={`${product.name} 250ml chilled aluminum tin`}
+                      className="relative z-10 h-[94%] w-[94%] object-contain mix-blend-multiply transition-transform duration-700 ease-out group-hover:scale-108"
                     />
+                    {onPreview3D && (
+                      <button
+                        type="button"
+                        onClick={() => onPreview3D(product.id)}
+                        className="neo-pill absolute bottom-3 right-3 z-20 bg-white px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#231B15] hover:bg-[#F4C430] cursor-pointer"
+                      >
+                        Spin in 3D ↑
+                      </button>
+                    )}
                   </div>
 
-                  <h3 className="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight">
+                  <h3 className="font-display text-2xl font-extrabold uppercase tracking-tight">
                     {product.name}
                   </h3>
-                  <p className="mt-1 font-editorial italic text-lg text-[#8F6B13]">
+                  <p className="mt-1 font-editorial italic text-base text-[#8F6B13]">
                     {product.subtitle}
                   </p>
                   <p className="mt-3 text-sm leading-relaxed text-[#463721]/75">
@@ -335,11 +192,11 @@ export function ShopCollectionSection({ onAddToBag }) {
                   </p>
 
                   {/* Tasting Note Pills */}
-                  <div className="mt-4 flex flex-wrap gap-2">
+                  <div className="mt-4 flex flex-wrap gap-1.5">
                     {product.notes.map((note) => (
                       <span
                         key={note}
-                        className="rounded-full border border-[#463721]/15 px-3 py-1 font-digital text-[10px] font-bold uppercase tracking-wider text-[#463721]/80"
+                        className="rounded-full border border-[#463721]/15 px-2.5 py-1 font-digital text-[10px] font-bold uppercase tracking-wider text-[#463721]/80"
                       >
                         {note}
                       </span>
@@ -347,30 +204,12 @@ export function ShopCollectionSection({ onAddToBag }) {
                   </div>
                 </div>
 
-                {/* Vessel & Pack Controls */}
-                <div className="mt-7 pt-6 border-t border-[#463721]/10 space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex rounded-full bg-[#F8F8F0] p-1 border border-[#463721]/15">
-                      {["bottle", "tin"].map((v) => (
-                        <button
-                          key={v}
-                          type="button"
-                          onClick={() =>
-                            setVesselMap((prev) => ({
-                              ...prev,
-                              [product.id]: v,
-                            }))
-                          }
-                          className={`rounded-full px-3.5 py-1.5 font-digital text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${
-                            vessel === v
-                              ? "bg-[#463721] text-[#F8F8F0]"
-                              : "text-[#463721]/70 hover:text-[#463721]"
-                          }`}
-                        >
-                          {v === "bottle" ? "Bottle (Old)" : "Tin (New)"}
-                        </button>
-                      ))}
-                    </div>
+                {/* Pack Size & Add Tin Controls */}
+                <div className="mt-6 pt-5 border-t border-[#463721]/10 space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-[#463721] text-[#FFD84D] px-3 py-1 font-digital text-[10px] font-bold uppercase tracking-wider">
+                      250ML NITRO TIN
+                    </span>
 
                     <div className="flex rounded-full bg-[#F8F8F0] p-1 border border-[#463721]/15">
                       {[
@@ -386,7 +225,7 @@ export function ShopCollectionSection({ onAddToBag }) {
                               [product.id]: pk.val,
                             }))
                           }
-                          className={`rounded-full px-3 py-1.5 font-digital text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                          className={`rounded-full px-3 py-1 font-digital text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${
                             packMult === pk.val
                               ? "bg-[#F4C430] text-[#2B2113]"
                               : "text-[#463721]/70 hover:text-[#463721]"
@@ -404,16 +243,17 @@ export function ShopCollectionSection({ onAddToBag }) {
                         ${unitPackPrice}
                       </span>
                       <span className="ml-2 font-digital text-xs uppercase text-[#463721]/60">
-                        / {packMult === 2 ? "12" : "6"} × 250ML
+                        / {packMult === 2 ? "12" : "6"} TINS
                       </span>
                     </div>
 
                     <button
                       type="button"
-                      onClick={() => onAddToBag(product, vessel, packMult)}
-                      className="rounded-full bg-[#463721] text-[#F8F8F0] px-6 py-3 font-digital text-xs font-bold uppercase tracking-[0.16em] hover:bg-[#2B2113] transition-colors cursor-pointer"
+                      onClick={() => onAddToBag(product, packMult)}
+                      className="neo-btn bg-[#F4C430] text-[#231B15] px-5 py-2.5 text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 cursor-pointer"
                     >
-                      Add to Bag
+                      <span>Add Tin Pack</span>
+                      <span aria-hidden="true">→</span>
                     </button>
                   </div>
                 </div>
@@ -467,19 +307,19 @@ export function StorySection() {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
           <div>
             <p className="font-digital text-xs uppercase tracking-[0.24em] text-[#FFD84D]">
-              OUR CRAFT • NO SHORTCUTS
+              OUR CRAFT • ZERO BOTTLES
             </p>
             <h2 className="mt-3 font-display text-4xl sm:text-6xl font-extrabold uppercase leading-[0.95] tracking-tight">
-              WHY EVERY POUR{" "}
+              WHY EVERY TIN{" "}
               <span className="font-editorial italic font-normal lowercase text-[#F4C430]">
-                feels alive.
+                pops alive.
               </span>
             </h2>
           </div>
           <p className="max-w-md text-sm sm:text-base text-[#F8F8F0]/75 leading-relaxed">
-            Supermarket juices are boiled flat. We treat Golden Pineapple,
-            Blood Orange, and BeetrLime like living vintages—raw, cold, and
-            radiant.
+            Supermarket juices are boiled flat. We pair tender coconut water and
+            cold-pressed fruit with tiny real cut fruit bits sealed inside
+            chilled 250ml aluminum tins.
           </p>
         </div>
 
@@ -560,7 +400,7 @@ export function InteractiveSplashLab({ images, imagesReady }) {
           </h2>
           <p className="mt-4 text-sm sm:text-base text-[#463721]/80 leading-relaxed">
             Move your pointer across the cinema frame or slide the control to
-            inspect every millisecond of the pineapple cold-press splash.
+            inspect every millisecond of the cold-press pineapple splash.
           </p>
 
           <div className="mt-6">
@@ -647,11 +487,11 @@ export function TestimonialsAndFooter({ onAddTrio }) {
                   SIPPERS SAY • HOVER TO SLICE FRUIT
                 </p>
                 <h2 className="mt-2 font-display text-4xl sm:text-5xl font-extrabold uppercase tracking-tight">
-                  LOVED COLD.
+                  LOVED COLD IN TINS.
                 </h2>
               </div>
               <span className="font-digital text-xs uppercase tracking-widest text-[#F8F8F0]/60">
-                4.9 / 5.0 AVERAGE • 1,400+ CHILLED BOXES
+                4.9 / 5.0 AVERAGE • 1,400+ CHILLED TIN PACKS
               </span>
             </div>
 
@@ -684,10 +524,10 @@ export function TestimonialsAndFooter({ onAddTrio }) {
             <div className="rounded-[2.2rem] bg-[#F4C430] text-[#2B2113] p-8 sm:p-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
               <div>
                 <p className="font-digital text-xs font-bold uppercase tracking-[0.22em]">
-                  PINEAPPLE • ORANGE • BEETRLIME
+                  WATERMELON COCO • COCONUT LIME • HEALTH ABC LIME
                 </p>
                 <h3 className="mt-2 font-display text-3xl sm:text-5xl font-extrabold uppercase leading-[0.95] tracking-tight">
-                  READY TO CRACK OPEN SUNLIGHT?
+                  READY TO CRACK A CHILLED TIN?
                 </h3>
               </div>
               <button
@@ -695,7 +535,7 @@ export function TestimonialsAndFooter({ onAddTrio }) {
                 onClick={onAddTrio}
                 className="relative z-30 shrink-0 rounded-full bg-[#2B2113] text-[#F8F8F0] px-8 py-4 font-digital text-xs font-bold uppercase tracking-[0.2em] hover:bg-[#463721] transition-colors cursor-pointer"
               >
-                Order Tropic Trio 6-Pack — $25
+                Order Watermelon Coco 6-Pack — $22
               </button>
             </div>
           </div>
@@ -718,8 +558,8 @@ export function TestimonialsAndFooter({ onAddTrio }) {
         </div>
 
         <div className="mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-[#F8F8F0]/10 pt-8 font-digital text-[11px] uppercase tracking-[0.18em] text-[#F8F8F0]/55">
-          <span>SOLA COLD-PRESSED CO.</span>
-          <span>PINEAPPLE • ORANGE • BEETRLIME</span>
+          <span>{BRAND_FULL}</span>
+          <span>100% ALUMINUM TINS • ZERO BOTTLES</span>
         </div>
       </div>
     </footer>

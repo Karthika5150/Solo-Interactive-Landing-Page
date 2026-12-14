@@ -4,10 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { CATALOG_PRODUCTS, TOTAL_FRAMES } from "@/data/catalog";
+import { BRAND_NAME, CATALOG_PRODUCTS, TOTAL_FRAMES } from "@/data/catalog";
+import TinPreloader from "./TinPreloader";
+import RealFruitToTinExperience from "./RealFruitToTinExperience";
 import PineappleCanvas from "./PineappleCanvas";
 import {
-  HeroSection,
   InteractiveSplashLab,
   MarqueeBanner,
   ShopCollectionSection,
@@ -18,9 +19,10 @@ import {
 gsap.registerPlugin(ScrollTrigger);
 
 export default function SolaExperience() {
-  const [loadProgress, setLoadProgress] = useState(0);
+  const [preloaderOpen, setPreloaderOpen] = useState(true);
   const [imagesReady, setImagesReady] = useState(false);
-  const [preloaderDone, setPreloaderDone] = useState(false);
+
+  const [activeFlavorId, setActiveFlavorId] = useState("watermelon-coconut");
   const [reducedMotion, setReducedMotion] = useState(false);
 
   const [bag, setBag] = useState([]);
@@ -95,17 +97,10 @@ export default function SolaExperience() {
     };
   }, []);
 
-  // Preload 30 frames for the pineapple burst canvas
+  // Preload all 30 frames for the restored PineappleCanvas & InteractiveSplashLab
   useEffect(() => {
     let cancelled = false;
     const loadedImages = new Array(TOTAL_FRAMES);
-    let completedCount = 0;
-
-    const handleOneDone = () => {
-      if (cancelled) return;
-      completedCount += 1;
-      setLoadProgress(Math.round((completedCount / TOTAL_FRAMES) * 100));
-    };
 
     const promises = Array.from({ length: TOTAL_FRAMES }, (_, idx) => {
       const frameNumber = idx + 1;
@@ -115,25 +110,17 @@ export default function SolaExperience() {
       loadedImages[idx] = img;
 
       return new Promise((resolve) => {
-        img.onload = () => {
-          handleOneDone();
-          resolve();
-        };
-        img.onerror = () => {
-          handleOneDone();
-          resolve();
-        };
+        img.onload = () => resolve();
+        img.onerror = () => resolve();
       });
     });
 
     imagesRef.current = loadedImages;
 
     Promise.all(promises).then(() => {
-      if (cancelled) return;
-      setImagesReady(true);
-      setTimeout(() => {
-        if (!cancelled) setPreloaderDone(true);
-      }, 220);
+      if (!cancelled) {
+        setImagesReady(true);
+      }
     });
 
     return () => {
@@ -151,12 +138,12 @@ export default function SolaExperience() {
     }
   };
 
-  const addToBag = (product, vessel = "bottle", packMult = 1) => {
+  const addToBag = (product, packMult = 1) => {
     setOrderPlaced(false);
-    const basePrice = vessel === "tin" ? product.priceTin : product.priceBottle;
+    const basePrice = product.priceTin;
     const unitPrice =
       packMult === 2 ? Math.round(basePrice * 2 * 0.85) : basePrice;
-    const skuKey = `${product.id}-${vessel}-${packMult}`;
+    const skuKey = `${product.id}-tin-${packMult}`;
 
     setBag((prev) => {
       const existing = prev.find((item) => item.skuKey === skuKey);
@@ -170,10 +157,10 @@ export default function SolaExperience() {
         {
           skuKey,
           name: product.name,
-          vessel: vessel === "tin" ? "Chilled Tin" : "Glass Bottle",
+          vessel: "250ml Chilled Tin",
           packLabel: packMult === 2 ? "12-Pack" : "6-Pack",
           unitPrice,
-          image: vessel === "tin" ? product.tinImage : product.bottleImage,
+          image: product.tinImage,
           qty: 1,
         },
       ];
@@ -199,28 +186,12 @@ export default function SolaExperience() {
 
   return (
     <div className="relative w-full bg-[#F8F8F0] text-[#463721]">
-      {/* Preloader Curtain */}
-      {!preloaderDone && (
-        <div
-          aria-live="polite"
-          className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#463721] text-[#F8F8F0] transition-opacity duration-500 ${
-            imagesReady ? "opacity-0 pointer-events-none" : "opacity-100"
-          }`}
-        >
-          <span className="font-digital text-xs uppercase tracking-[0.28em] text-[#FFD84D]">
-            SOLA COLD-PRESS
-          </span>
-          <p className="mt-4 font-digital text-6xl sm:text-8xl font-bold tabular-nums tracking-tight">
-            {String(loadProgress).padStart(2, "0")}%
-          </p>
-          <div className="mt-6 h-1 w-48 overflow-hidden rounded-full bg-[#F8F8F0]/15">
-            <div
-              className="h-full bg-[#F4C430] transition-[width] duration-150"
-              style={{ width: `${loadProgress}%` }}
-            />
-          </div>
-        </div>
-      )}
+      {/* Preloader: Seamless Infinite 6px-gap Tin Wall + Clean 1->100 Number */}
+      <TinPreloader
+        open={preloaderOpen}
+        onClose={() => setPreloaderOpen(false)}
+        reducedMotion={reducedMotion}
+      />
 
       {/* Top Scroll Progress Bar */}
       <div
@@ -241,7 +212,7 @@ export default function SolaExperience() {
       <header className="fixed top-4 left-0 right-0 z-30 flex justify-center px-4 pointer-events-none">
         <nav
           aria-label="Primary navigation"
-          className="pointer-events-auto flex items-center justify-between gap-4 sm:gap-8 rounded-full border border-[#463721]/15 bg-[#F8F8F0]/88 backdrop-blur-xl px-4 sm:px-6 py-2.5 shadow-[0_12px_36px_rgba(43,33,19,0.12)]"
+          className="pointer-events-auto flex items-center justify-between gap-3 sm:gap-7 rounded-full border border-[#463721]/15 bg-[#F8F8F0]/90 backdrop-blur-xl px-4 sm:px-6 py-2.5 shadow-[0_12px_36px_rgba(43,33,19,0.12)]"
         >
           <button
             type="button"
@@ -257,10 +228,11 @@ export default function SolaExperience() {
             }}
             className="font-display text-sm sm:text-base font-extrabold uppercase tracking-[0.14em] text-[#463721] cursor-pointer"
           >
-            SOLA<span className="text-[#D49B1A]">.</span>
+            {BRAND_NAME}
+            <span className="text-[#E83E58]">.</span>
           </button>
 
-          <div className="hidden md:flex items-center gap-6 font-digital text-[11px] font-bold uppercase tracking-[0.18em] text-[#463721]/80">
+          <div className="hidden md:flex items-center gap-5 font-digital text-[11px] font-bold uppercase tracking-[0.18em] text-[#463721]/80">
             <button
               type="button"
               onClick={() => scrollToSection("the-burst")}
@@ -273,7 +245,7 @@ export default function SolaExperience() {
               onClick={() => scrollToSection("shop")}
               className="hover:text-[#463721] cursor-pointer"
             >
-              Shop
+              Tins
             </button>
             <button
               type="button"
@@ -287,21 +259,30 @@ export default function SolaExperience() {
               onClick={() => scrollToSection("reviews")}
               className="hover:text-[#463721] cursor-pointer"
             >
-              Sippers
+              Slice Game
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setBagOpen((o) => !o)}
-            className="rounded-full bg-[#463721] text-[#F8F8F0] px-4 py-1.5 font-digital text-[11px] font-bold uppercase tracking-wider hover:bg-[#2B2113] transition-colors cursor-pointer"
-          >
-            Bag ({totalItems})
-          </button>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setPreloaderOpen(true)}
+              className="neo-pill bg-white px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#231B15] cursor-pointer"
+            >
+              Replay Loader
+            </button>
+            <button
+              type="button"
+              onClick={() => setBagOpen((o) => !o)}
+              className="neo-btn bg-[#F4C430] text-[#231B15] px-4 py-1.5 text-xs font-bold uppercase tracking-wider cursor-pointer"
+            >
+              Bag ({totalItems})
+            </button>
+          </div>
         </nav>
       </header>
 
-      {/* E-Commerce Bag Drawer */}
+      {/* E-Commerce Bag Drawer (100% Chilled Tins) */}
       {bagOpen && (
         <aside
           aria-label="Shopping bag"
@@ -310,7 +291,7 @@ export default function SolaExperience() {
         >
           <div className="flex items-center justify-between border-b border-[#463721]/15 pb-3">
             <h2 className="font-display text-lg font-extrabold uppercase">
-              Your Chill Bag
+              Your Chilled Tin Bag
             </h2>
             <button
               type="button"
@@ -327,17 +308,17 @@ export default function SolaExperience() {
                 ORDER CONFIRMED
               </p>
               <p className="mt-2 font-display text-2xl font-extrabold uppercase">
-                CHILLED BOX QUEUED
+                CHILLED TINS QUEUED
               </p>
               <p className="mt-2 text-sm text-[#463721]/75">
-                Your cold-pressed bottles & tins are packed for 24-hour cold
+                Your cold-pressed aluminum tins are packed for 24-hour icy
                 dispatch.
               </p>
             </div>
           ) : bag.length === 0 ? (
             <p className="py-6 text-sm text-[#463721]/70">
-              Your chill bag is empty. Add Pineapple, Orange, or BeetrLime packs
-              below.
+              Your chill bag is empty. Add Watermelon Coconut, Coconut Lime,
+              Extra Coconut, Strawberry Lime, or Health ABC Lime tins below.
             </p>
           ) : (
             <>
@@ -403,9 +384,9 @@ export default function SolaExperience() {
                     setOrderPlaced(true);
                     setBag([]);
                   }}
-                  className="w-full rounded-full bg-[#463721] text-[#F8F8F0] py-3.5 font-digital text-xs font-bold uppercase tracking-[0.18em] hover:bg-[#2B2113] transition-colors cursor-pointer"
+                  className="neo-btn w-full bg-[#F4C430] text-[#231B15] py-3 text-xs font-bold uppercase tracking-[0.14em] cursor-pointer"
                 >
-                  Checkout Chilled Order
+                  Checkout Chilled Tins →
                 </button>
               </div>
             </>
@@ -414,13 +395,16 @@ export default function SolaExperience() {
       )}
 
       <main>
-        <HeroSection
-          onExploreBurst={() => scrollToSection("the-burst")}
-          onShopClick={() => scrollToSection("shop")}
+        {/* 3-Container Real-Life Fruit + Coconut Tree SVG + Diced Bits Pour -> Locked Chilled Tin */}
+        <RealFruitToTinExperience
+          activeFlavorId={activeFlavorId}
+          onChangeFlavor={setActiveFlavorId}
           onQuickAdd={addToBag}
           reducedMotion={reducedMotion}
+          lenisRef={lenisRef}
         />
 
+        {/* Restored Original 30-Frame Pineapple Video-to-Image Scroll Burst Animation */}
         <PineappleCanvas
           images={imagesRef.current}
           imagesReady={imagesReady}
@@ -430,10 +414,17 @@ export default function SolaExperience() {
 
         <MarqueeBanner />
 
-        <ShopCollectionSection onAddToBag={addToBag} />
+        <ShopCollectionSection
+          onAddToBag={addToBag}
+          onPreview3D={(flavorId) => {
+            setActiveFlavorId(flavorId);
+            scrollToSection("tin-showcase-focus");
+          }}
+        />
 
         <StorySection />
 
+        {/* Restored Interactive Pineapple Frame Scrubber */}
         <InteractiveSplashLab
           images={imagesRef.current}
           imagesReady={imagesReady}
@@ -441,7 +432,7 @@ export default function SolaExperience() {
       </main>
 
       <TestimonialsAndFooter
-        onAddTrio={() => addToBag(CATALOG_PRODUCTS[3], "bottle", 1)}
+        onAddTrio={() => addToBag(CATALOG_PRODUCTS[0], 1)}
       />
     </div>
   );
