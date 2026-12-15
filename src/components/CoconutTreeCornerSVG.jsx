@@ -72,9 +72,9 @@ function buildPalmoFronds() {
 
 /**
  * Clean Palmo-style decorative right-side Palm Tree silhouette that draws its lines
- * and smoothly fills with warm sunlit cream-gold behind the hero copy.
+ * and smoothly fills with crisp white behind the red hero copy.
  */
-export default function CoconutTreeCornerSVG({ reducedMotion }) {
+export default function CoconutTreeCornerSVG({ reducedMotion, isCream = false }) {
   const fronds = useMemo(() => buildPalmoFronds(), []);
 
   return (
@@ -89,9 +89,9 @@ export default function CoconutTreeCornerSVG({ reducedMotion }) {
       <path
         pathLength="100"
         d="M 326 530 C 306 410 292 288 288 166 L 274 166 C 272 288 282 412 294 530 Z"
-        fill="#EFE3AF"
-        stroke="#DFC76F"
-        strokeWidth="1.4"
+        fill={isCream ? "rgba(0,0,0,0.08)" : "rgba(255, 255, 255, 0.16)"}
+        stroke={isCream ? "rgba(0,0,0,0.65)" : "rgba(255, 255, 255, 0.72)"}
+        strokeWidth="2.8"
         strokeLinejoin="round"
         className="tree-draw-path"
         style={{ "--draw-delay": "0s" }}
@@ -109,9 +109,9 @@ export default function CoconutTreeCornerSVG({ reducedMotion }) {
           cx={nut.cx}
           cy={nut.cy}
           r={nut.r}
-          fill="#E5CF7B"
-          stroke="#D2B653"
-          strokeWidth="1.2"
+          fill={isCream ? "rgba(0,0,0,0.14)" : "rgba(255, 255, 255, 0.24)"}
+          stroke={isCream ? "rgba(0,0,0,0.75)" : "rgba(255, 255, 255, 0.82)"}
+          strokeWidth="2.4"
           className="tree-draw-path"
           style={{ "--draw-delay": nut.delay }}
         />
@@ -124,8 +124,8 @@ export default function CoconutTreeCornerSVG({ reducedMotion }) {
             pathLength="100"
             d={frond.stemD}
             fill="none"
-            stroke="#DFC76F"
-            strokeWidth="2.2"
+            stroke={isCream ? "rgba(0,0,0,0.65)" : "rgba(255, 255, 255, 0.78)"}
+            strokeWidth="3.6"
             strokeLinecap="round"
             className="tree-draw-line"
             style={{ "--draw-delay": frond.delay }}
@@ -135,9 +135,9 @@ export default function CoconutTreeCornerSVG({ reducedMotion }) {
               key={leaf.key}
               pathLength="100"
               d={leaf.d}
-              fill="#F1E6B7"
-              stroke="#DFC76F"
-              strokeWidth="0.7"
+              fill={isCream ? "rgba(0,0,0,0.08)" : "rgba(255, 255, 255, 0.14)"}
+              stroke={isCream ? "rgba(0,0,0,0.55)" : "rgba(255, 255, 255, 0.68)"}
+              strokeWidth="1.5"
               strokeLinejoin="round"
               className="tree-draw-path"
               style={{ "--draw-delay": leaf.delay }}

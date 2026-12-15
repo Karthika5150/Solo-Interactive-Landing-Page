@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { TIN_FLAVORS } from "@/data/catalog";
 
 function clamp01(v) {
   return Math.max(0, Math.min(1, v));
@@ -194,6 +195,112 @@ function buildCoconutMeatHalfGeometry(isTop) {
 }
 
 /**
+ * Builds a high-resolution elliptical coconut water disc geometry with many
+ * concentric radial rings so true water-drop / stone-drop wave ripples propagate smoothly.
+ */
+function buildCoconutWaterDiscGeometry(
+  radius = 0.84,
+  radialSegs = 42,
+  angularSegs = 72,
+) {
+  const geo = new THREE.BufferGeometry();
+  const vertexCount = 1 + radialSegs * angularSegs;
+  const positions = new Float32Array(vertexCount * 3);
+  const colors = new Float32Array(vertexCount * 3);
+  const uvs = new Float32Array(vertexCount * 2);
+  const indices = [];
+
+  // Center vertex (index 0)
+  positions[0] = 0;
+  positions[1] = 0;
+  positions[2] = 0;
+  colors[0] = 0.88;
+  colors[1] = 0.96;
+  colors[2] = 0.98;
+  uvs[0] = 0.5;
+  uvs[1] = 0.5;
+
+  for (let rIdx = 1; rIdx <= radialSegs; rIdx++) {
+    const frac = rIdx / radialSegs;
+    const rad = radius * frac;
+    for (let aIdx = 0; aIdx < angularSegs; aIdx++) {
+      const idx = 1 + (rIdx - 1) * angularSegs + aIdx;
+      const theta = (aIdx / angularSegs) * Math.PI * 2;
+      const nx = Math.cos(theta);
+      const nz = Math.sin(theta);
+      const shaped = shapeCoconutVertex(nx, 0, nz, rad);
+
+      positions[idx * 3] = shaped.x;
+      positions[idx * 3 + 1] = 0;
+      positions[idx * 3 + 2] = shaped.z;
+
+      colors[idx * 3] = 0.86;
+      colors[idx * 3 + 1] = 0.95;
+      colors[idx * 3 + 2] = 0.97;
+
+      uvs[idx * 2] = 0.5 + nx * 0.5 * frac;
+      uvs[idx * 2 + 1] = 0.5 + nz * 0.5 * frac;
+    }
+  }
+
+  // Center fan triangles
+  for (let aIdx = 0; aIdx < angularSegs; aIdx++) {
+    const next = (aIdx + 1) % angularSegs;
+    indices.push(0, 1 + next, 1 + aIdx);
+  }
+
+  // Concentric ring quads
+  for (let rIdx = 1; rIdx < radialSegs; rIdx++) {
+    const ringStart = 1 + (rIdx - 1) * angularSegs;
+    const nextRingStart = 1 + rIdx * angularSegs;
+    for (let aIdx = 0; aIdx < angularSegs; aIdx++) {
+      const next = (aIdx + 1) % angularSegs;
+      const a = ringStart + aIdx;
+      const b = ringStart + next;
+      const c = nextRingStart + next;
+      const d = nextRingStart + aIdx;
+      indices.push(a, b, c, a, c, d);
+    }
+  }
+
+  geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  geo.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Computes water-drop / pebble-drop expanding concentric ripple height at (x, z, time).
+ */
+function sampleWaterDropRipple(wx, wz, t) {
+  const drops = [
+    { period: 2.4, phase: 0.0, cx: 0.06, cz: 0.03, amp: 0.036, speed: 0.92 },
+    { period: 2.4, phase: 1.15, cx: -0.17, cz: -0.12, amp: 0.025, speed: 0.85 },
+  ];
+
+  let h = 0;
+  for (let d = 0; d < drops.length; d++) {
+    const drop = drops[d];
+    const age = (t + drop.phase) % drop.period;
+    const dist = Math.hypot(wx - drop.cx, wz - drop.cz);
+    const front = age * drop.speed;
+    if (dist <= front + 0.14) {
+      const env =
+        Math.exp(-dist * 1.95) *
+        Math.exp(-age * 1.05) *
+        smoothstep(front + 0.14, front - 0.08, dist);
+      h += Math.sin(dist * 24.0 - age * 11.5) * drop.amp * env;
+    }
+  }
+
+  // Soft edge attenuation so water stays cleanly inside the white meat wall
+  const edgeFade = smoothstep(0.95, 0.55, Math.hypot(wx, wz));
+  return h * edgeFade;
+}
+
+/**
  * Builds the jagged white meat rim bridging outer brown shell and inner cavity.
  */
 function buildCoconutRimGeometry() {
@@ -301,132 +408,86 @@ function createHairyCoconutTextures() {
 }
 
 /**
- * Builds crisp 2048x2048 studio-grade 360° wrap texture for the sleek KAIA Aluminum Tin.
+ * High-detail procedural Young Green Tender Coconut (Elaneer) husk texture + smooth fibrous bump map.
  */
-function createCrispTinTexture(flavor) {
-  const w = 2048;
-  const h = 2048;
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d");
+function createGreenCoconutTextures() {
+  const size = 1024;
+  const cCanvas = document.createElement("canvas");
+  cCanvas.width = size;
+  cCanvas.height = size;
+  const cCtx = cCanvas.getContext("2d");
 
-  // Smooth matte off-white / warm-cream aluminum body with subtle flavour accent band at heel
-  const bg = ctx.createLinearGradient(0, 0, 0, h);
-  bg.addColorStop(0, "#F8F7F1");
-  bg.addColorStop(0.68, "#EFECE1");
-  bg.addColorStop(1, flavor.pillBg || "#E5DEC8");
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, w, h);
+  const bCanvas = document.createElement("canvas");
+  bCanvas.width = size;
+  bCanvas.height = size;
+  const bCtx = bCanvas.getContext("2d");
 
-  // Subtle horizontal brushed sheen
-  ctx.fillStyle = "rgba(255,255,255,0.2)";
-  for (let x = 0; x < w; x += 26) {
-    ctx.fillRect(x, 0, 3, h);
+  // Fresh tropical young green coconut skin gradient
+  const baseGrad = cCtx.createLinearGradient(0, 0, size, 0);
+  baseGrad.addColorStop(0, "#1E5E2A");
+  baseGrad.addColorStop(0.24, "#2F8539");
+  baseGrad.addColorStop(0.5, "#42A544");
+  baseGrad.addColorStop(0.76, "#2B7B35");
+  baseGrad.addColorStop(1, "#1E5E2A");
+  cCtx.fillStyle = baseGrad;
+  cCtx.fillRect(0, 0, size, size);
+
+  bCtx.fillStyle = "#808080";
+  bCtx.fillRect(0, 0, size, size);
+
+  // Subtle sunlit lime-green & deep-forest patches
+  for (let i = 0; i < 240; i++) {
+    const x = (i * 193) % size;
+    const y = (i * 271) % size;
+    const rad = 22 + (i % 52);
+    const g = cCtx.createRadialGradient(x, y, 2, x, y, rad);
+    g.addColorStop(
+      0,
+      i % 2 === 0 ? "rgba(148, 224, 92, 0.24)" : "rgba(18, 62, 24, 0.28)",
+    );
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    cCtx.fillStyle = g;
+    cCtx.beginPath();
+    cCtx.arc(x, y, rad, 0, Math.PI * 2);
+    cCtx.fill();
   }
 
-  // Front Hero Face (center x = w * 0.5)
-  const fx = w * 0.5;
-  ctx.textAlign = "center";
-  ctx.fillStyle = "#231B15";
-  ctx.font = "900 205px sans-serif";
-  ctx.fillText("KAIA", fx, 430);
+  // Smooth vertical young-coconut husk striations + subtle waxy sheen
+  for (let i = 0; i < 2200; i++) {
+    const x = (i * 107) % size;
+    const y = (i * 149) % size;
+    const len = 34 + (i % 86);
+    const curve = ((i % 13) - 6) * 0.9;
 
-  ctx.font = "700 84px sans-serif";
-  ctx.fillStyle = flavor.accent;
-  ctx.fillText(flavor.shortName, fx, 550);
+    cCtx.strokeStyle =
+      i % 4 === 0
+        ? "rgba(172, 232, 112, 0.22)"
+        : "rgba(18, 68, 26, 0.24)";
+    cCtx.lineWidth = 0.8 + (i % 3) * 0.5;
+    cCtx.beginPath();
+    cCtx.moveTo(x, y);
+    cCtx.quadraticCurveTo(x + len * 0.5, y + curve, x + len, y + curve * 0.3);
+    cCtx.stroke();
 
-  ctx.font = "700 36px monospace";
-  ctx.fillStyle = "#5B4834";
-  ctx.fillText("COLD-PRESSED • REAL BITS", fx, 630);
+    bCtx.strokeStyle =
+      i % 2 === 0 ? "rgba(255,255,255,0.16)" : "rgba(0,0,0,0.18)";
+    bCtx.lineWidth = 0.9;
+    bCtx.beginPath();
+    bCtx.moveTo(x, y);
+    bCtx.quadraticCurveTo(x + len * 0.5, y + curve, x + len, y + curve * 0.3);
+    bCtx.stroke();
+  }
 
-  // Clean Open Coconut Bowl Illustration on front of tin
-  ctx.save();
-  ctx.translate(fx, 1130);
-  ctx.beginPath();
-  ctx.ellipse(0, 236, 250, 44, 0, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(35,27,21,0.1)";
-  ctx.fill();
+  const colorTex = new THREE.CanvasTexture(cCanvas);
+  colorTex.colorSpace = THREE.SRGBColorSpace;
+  colorTex.wrapS = THREE.RepeatWrapping;
+  colorTex.anisotropy = 8;
 
-  // Outer brown coconut half bowl
-  ctx.beginPath();
-  ctx.arc(0, 0, 265, 0, Math.PI);
-  ctx.closePath();
-  ctx.fillStyle = "#5C351E";
-  ctx.fill();
+  const bumpTex = new THREE.CanvasTexture(bCanvas);
+  bumpTex.wrapS = THREE.RepeatWrapping;
+  bumpTex.anisotropy = 8;
 
-  // Snowy white coconut rim & interior
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 265, 92, 0, 0, Math.PI * 2);
-  ctx.fillStyle = "#ECEEEB";
-  ctx.fill();
-
-  ctx.beginPath();
-  ctx.ellipse(0, 8, 220, 68, 0, 0, Math.PI * 2);
-  ctx.fillStyle = "#FFFFFF";
-  ctx.fill();
-
-  // Clear coconut water pool
-  ctx.beginPath();
-  ctx.ellipse(0, 14, 172, 46, 0, 0, Math.PI * 2);
-  ctx.fillStyle = "#DAF3F6";
-  ctx.fill();
-
-  // Flavour accent badge
-  ctx.beginPath();
-  ctx.arc(178, -138, 66, 0, Math.PI * 2);
-  ctx.fillStyle = flavor.accent;
-  ctx.fill();
-  ctx.fillStyle = "#FFFFFF";
-  ctx.font = "800 32px monospace";
-  ctx.fillText("250ml", 178, -127);
-  ctx.restore();
-
-  ctx.fillStyle = "#231B15";
-  ctx.font = "700 54px monospace";
-  ctx.fillText("250ml CHILLED", fx, 1740);
-
-  // Back Face Nutrition Facts & QR Code
-  [270, 1778].forEach((bx) => {
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#231B15";
-    ctx.font = "800 44px monospace";
-    ctx.fillText("NATURALLY PURE", bx, 400);
-
-    ctx.fillStyle = "#463721";
-    ctx.font = "500 34px sans-serif";
-    ctx.fillText("Cold-pressed fruit,", bx, 470);
-    ctx.fillText("young coconut water", bx, 518);
-    ctx.fillText("& tiny real fruit bits.", bx, 566);
-
-    ctx.strokeStyle = "rgba(35,27,21,0.22)";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(bx - 160, 640);
-    ctx.lineTo(bx + 160, 640);
-    ctx.stroke();
-
-    ctx.fillStyle = "#231B15";
-    ctx.font = "800 40px monospace";
-    ctx.fillText(`${flavor.nutrition.calories} KCAL`, bx, 740);
-    ctx.fillText(`${flavor.nutrition.potassium} K+`, bx, 815);
-    ctx.fillText("0.0G ADDED SUGAR", bx, 890);
-    ctx.fillText(flavor.nutrition.vitaminC, bx, 965);
-
-    ctx.strokeStyle = "#231B15";
-    ctx.lineWidth = 8;
-    ctx.strokeRect(bx - 75, 1460, 150, 150);
-    ctx.fillStyle = "#231B15";
-    ctx.fillRect(bx - 48, 1488, 40, 40);
-    ctx.fillRect(bx + 8, 1488, 40, 40);
-    ctx.fillRect(bx - 48, 1542, 40, 40);
-    ctx.fillRect(bx + 14, 1548, 30, 30);
-  });
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 16;
-  return tex;
+  return { colorTex, bumpTex };
 }
 
 export default function ThreePalmoCoconutAndTin({
@@ -434,17 +495,23 @@ export default function ThreePalmoCoconutAndTin({
   spinSignal,
   progressRef,
   pointerRef,
+  themePreset = "green-silver",
   reducedMotion,
 }) {
   const hostRef = useRef(null);
   const tinMatRef = useRef(null);
-  const tinTexRef = useRef(null);
+  const tinMeshRef = useRef(null);
+  const tinTexCacheRef = useRef({});
+  const shellMatRef = useRef(null);
+  const cocoTexCacheRef = useRef(null);
+  const activeFlavorRef = useRef(activeFlavor);
+  activeFlavorRef.current = activeFlavor;
   const spinAnimRef = useRef({
     currentAngle: 0,
     startAngle: 0,
-    targetAngle: 0,
     startTime: -1,
-    duration: 0.72,
+    duration: 0.52,
+    dir: 1,
     pendingFlavor: null,
     swapped: true,
   });
@@ -471,29 +538,33 @@ export default function ThreePalmoCoconutAndTin({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(host.clientWidth, host.clientHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.06;
+    renderer.toneMappingExposure = 1.04;
     host.appendChild(renderer.domElement);
 
-    // Clean studio daylight with neutral-white fill (no yellow tint inside coconut)
-    const hemi = new THREE.HemisphereLight(0xffffff, 0x3b2818, 1.5);
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.25);
+    // Balanced studio daylight for realistic 3D coconut shell & water ripples
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x3b2818, 1.55);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.35);
     keyLight.position.set(3.5, 6.5, 5.5);
-    const rimLight = new THREE.DirectionalLight(0xf6fafb, 1.05);
+    const rimLight = new THREE.DirectionalLight(0xf6fafb, 1.25);
     rimLight.position.set(-5, 2.5, -3);
-    const fillLight = new THREE.PointLight(0xffffff, 0.85, 16);
-    fillLight.position.set(0, -1.5, 4);
-    scene.add(hemi, keyLight, rimLight, fillLight);
+    scene.add(hemi, keyLight, rimLight);
 
-    // === 1. REALISTIC SEAMLESS 3D BROWN COCONUT ===
-    const { colorTex, bumpTex } = createHairyCoconutTextures();
+    // === 1. REALISTIC SEAMLESS 3D COCONUT (supports both Green Elaneer & Brown Husk) ===
+    const brownCoco = createHairyCoconutTextures();
+    const greenCoco = createGreenCoconutTextures();
+    cocoTexCacheRef.current = { brown: brownCoco, green: greenCoco };
+
+    const initCoco =
+      themePreset === "cream-cola" ? brownCoco : greenCoco;
     const shellMat = new THREE.MeshStandardMaterial({
-      map: colorTex,
-      bumpMap: bumpTex,
-      bumpScale: 0.072,
-      roughness: 0.88,
+      map: initCoco.colorTex,
+      bumpMap: initCoco.bumpTex,
+      bumpScale: themePreset === "cream-cola" ? 0.072 : 0.045,
+      roughness: themePreset === "cream-cola" ? 0.88 : 0.56,
       metalness: 0.02,
       vertexColors: true,
     });
+    shellMatRef.current = shellMat;
     const meatMat = new THREE.MeshPhysicalMaterial({
       color: 0xfafbfa,
       roughness: 0.2,
@@ -525,21 +596,17 @@ export default function ThreePalmoCoconutAndTin({
       new THREE.Mesh(rimGeo, rimMat),
     );
 
-    // Crystal-clear rippling coconut water (no yellow cast)
-    const waterGeo = new THREE.CircleGeometry(0.82, 48);
-    waterGeo.rotateX(-Math.PI / 2);
-    const waterBaseY = new Float32Array(waterGeo.attributes.position.count);
-    for (let i = 0; i < waterBaseY.length; i++) {
-      waterBaseY[i] = waterGeo.attributes.position.getY(i);
-    }
+    // Crystal-clear water disc with 42 concentric rings for authentic drop/stone ripples
+    const waterGeo = buildCoconutWaterDiscGeometry(0.85, 42, 72);
     const waterMat = new THREE.MeshPhysicalMaterial({
-      color: 0xeef8fa,
-      roughness: 0.03,
-      metalness: 0.04,
+      color: 0xeaf7fa,
+      roughness: 0.04,
+      metalness: 0.05,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.03,
+      clearcoatRoughness: 0.02,
+      vertexColors: true,
       transparent: true,
-      opacity: 0.84,
+      opacity: 0.88,
     });
     const waterMesh = new THREE.Mesh(waterGeo, waterMat);
     waterMesh.position.y = -0.22;
@@ -559,52 +626,85 @@ export default function ThreePalmoCoconutAndTin({
     coconutGroup.add(wholeCoconutMesh, halvesGroup);
     scene.add(coconutGroup);
 
-    // === 2. SLEEK 3D ROTATING KAIA ALUMINUM TIN ===
+    // === 2. THREE.JS IMAGE-MAPPED CHILLED TIN LINEUP SHOWCASE ===
     const tinGroup = new THREE.Group();
-    const initTex = createCrispTinTexture(activeFlavor);
-    tinTexRef.current = initTex;
+    const loader = new THREE.TextureLoader();
+    const texCache = {};
 
-    const tinBodyMat = new THREE.MeshStandardMaterial({
+    const syncAspectForTexture = (tex) => {
+      if (!tex || !tex.image || !tinMeshRef.current) return;
+      const aspect = tex.image.width / Math.max(1, tex.image.height);
+      tinMeshRef.current.scale.set(aspect, 1, 1);
+    };
+
+    TIN_FLAVORS.forEach((flav) => {
+      const src = flav.tinCutout || flav.tinImage;
+      const t = loader.load(src, (loaded) => {
+        if (flav.id === activeFlavorRef.current.id) {
+          syncAspectForTexture(loaded);
+        }
+      });
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 16;
+      texCache[flav.id] = t;
+    });
+    tinTexCacheRef.current = texCache;
+
+    const initTex = texCache[activeFlavor.id] || Object.values(texCache)[0];
+    const tinMat = new THREE.MeshBasicMaterial({
       map: initTex,
-      metalness: 0.24,
-      roughness: 0.3,
+      transparent: true,
+      alphaTest: 0.02,
+      side: THREE.DoubleSide,
+      toneMapped: false,
     });
-    tinMatRef.current = tinBodyMat;
+    tinMatRef.current = tinMat;
 
-    const chromeMat = new THREE.MeshStandardMaterial({
-      color: 0xd9dee1,
-      metalness: 0.92,
-      roughness: 0.14,
-    });
-    const darkRimMat = new THREE.MeshStandardMaterial({
-      color: 0x1e1915,
-      metalness: 0.72,
-      roughness: 0.28,
-    });
+    // Slightly curved vertical showcase plane for subtle 3D volume with zero color wash-out
+    const tinPlaneGeo = new THREE.PlaneGeometry(3.15, 3.15, 24, 1);
+    const pAttr = tinPlaneGeo.attributes.position;
+    for (let i = 0; i < pAttr.count; i++) {
+      const x = pAttr.getX(i);
+      const bendZ = (Math.cos((x / 1.575) * 0.72) - 1) * 0.24;
+      pAttr.setZ(i, bendZ);
+    }
+    tinPlaneGeo.computeVertexNormals();
 
-    const bodyGeo = new THREE.CylinderGeometry(0.58, 0.58, 2.34, 64, 1, true);
-    bodyGeo.rotateY(-Math.PI / 2);
-    const bodyMesh = new THREE.Mesh(bodyGeo, tinBodyMat);
+    const tinMesh = new THREE.Mesh(tinPlaneGeo, tinMat);
+    tinMesh.scale.set(0.81, 1, 1);
+    tinMeshRef.current = tinMesh;
 
-    const topNeckGeo = new THREE.CylinderGeometry(0.51, 0.58, 0.13, 64);
-    const topNeck = new THREE.Mesh(topNeckGeo, darkRimMat);
-    topNeck.position.y = 1.235;
-
-    const topLidGeo = new THREE.CylinderGeometry(0.5, 0.5, 0.03, 64);
-    const topLid = new THREE.Mesh(topLidGeo, chromeMat);
-    topLid.position.y = 1.31;
-
-    const pullTabGeo = new THREE.BoxGeometry(0.14, 0.02, 0.3);
-    const pullTab = new THREE.Mesh(pullTabGeo, chromeMat);
-    pullTab.position.set(0, 1.33, 0.08);
-
-    const botHeelGeo = new THREE.CylinderGeometry(0.58, 0.5, 0.13, 64);
-    const botHeel = new THREE.Mesh(botHeelGeo, chromeMat);
-    botHeel.position.y = -1.235;
-
-    tinGroup.add(bodyMesh, topNeck, topLid, pullTab, botHeel);
+    tinGroup.add(tinMesh);
     tinGroup.visible = false;
     scene.add(tinGroup);
+
+    // === 3. 2027 CHILLED FROST / MIST SPARKLE PARTICLES ON TIN EMERGENCE ===
+    const mistCount = 36;
+    const mistPositions = new Float32Array(mistCount * 3);
+    const mistSeeds = [];
+    for (let i = 0; i < mistCount; i++) {
+      const a = (i / mistCount) * Math.PI * 2 + (i % 3) * 0.25;
+      const r = 0.35 + (i % 5) * 0.24;
+      const yOff = ((i % 7) - 3) * 0.22;
+      mistSeeds.push({ a, r, yOff, speed: 0.8 + (i % 4) * 0.25 });
+      mistPositions[i * 3] = Math.cos(a) * r;
+      mistPositions[i * 3 + 1] = yOff;
+      mistPositions[i * 3 + 2] = Math.sin(a) * r;
+    }
+    const mistGeo = new THREE.BufferGeometry();
+    mistGeo.setAttribute(
+      "position",
+      new THREE.BufferAttribute(mistPositions, 3),
+    );
+    const mistMat = new THREE.PointsMaterial({
+      color: 0xffffff,
+      size: 0.055,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    });
+    const mistPoints = new THREE.Points(mistGeo, mistMat);
+    scene.add(mistPoints);
 
     const resize = () => {
       if (!host) return;
@@ -629,34 +729,49 @@ export default function ThreePalmoCoconutAndTin({
       const ptrX = pointerRef.current.x;
       const ptrY = pointerRef.current.y;
 
-      // Animate concentric clear coconut water ripples
+      // Default water-drop / stone-drop concentric ripple animation inside the coconut
       const wPos = waterGeo.attributes.position;
+      const wCol = waterGeo.attributes.color;
       for (let i = 0; i < wPos.count; i++) {
         const wx = wPos.getX(i);
         const wz = wPos.getZ(i);
-        const dist = Math.hypot(wx, wz);
-        const ripple = Math.sin(dist * 15 - t * 4.2) * 0.013;
-        wPos.setY(i, waterBaseY[i] + ripple);
+        const ripple = reducedMotion ? 0 : sampleWaterDropRipple(wx, wz, t);
+        wPos.setY(i, ripple);
+
+        const crest = clamp01(ripple * 24.0 + 0.2);
+        wCol.setXYZ(
+          i,
+          lerp(0.82, 1.0, crest),
+          lerp(0.93, 1.0, crest),
+          lerp(0.96, 1.0, crest),
+        );
       }
       wPos.needsUpdate = true;
+      wCol.needsUpdate = true;
       waterGeo.computeVertexNormals();
 
-      // Scroll Timeline:
-      // 0.00 -> 0.14: Seamless Whole Coconut in Hero
-      // 0.14 -> 0.44: Top half lifts up out of frame; bottom bowl tilts forward showing snowy meat & clear water
-      // 0.44 -> 0.56: Rejoin halves cleanly -> jagged crack
-      // 0.56 -> 0.70: Shake dynamically (SHAKING -> CRACKED OPEN)
-      // 0.70 -> 1.00: Reveal Right-Side 3D KAIA Tin with arrow-click spin & flavour switching
+      // Clean Scroll Timeline matching video (no thunder overlay):
+      // 0.00 -> 0.12: Seamless Whole Coconut in Hero
+      // 0.12 -> 0.23: Coconut opens cleanly: top half rises out of top frame, bottom half centers & tilts open
+      // 0.23 -> 0.44: Open bottom bowl centered with water-drop ripples & orbiting nutrition circles
+      // 0.44 -> 0.59: Halves rejoin smoothly from inside into vertical/diagonal split -> seamless Whole Coconut
+      // 0.59 -> 0.68: Dynamic shake (WHOLE COCONUT -> SHAKING)
+      // 0.68 -> 0.78: Coconut cracks apart & 3D Tin emerges DIRECTLY FROM INSIDE the coconut -> slides right
+      // 0.78 -> 1.00: 3D Tin showcase with front label facing user on every arrow spin
       const openBowl =
-        smoothstep(0.14, 0.24, p) * (1 - smoothstep(0.42, 0.52, p));
-      const crackGap =
-        smoothstep(0.5, 0.55, p) * (1 - smoothstep(0.58, 0.63, p));
-      const shakeT =
-        smoothstep(0.58, 0.68, p) * (1 - smoothstep(0.68, 0.74, p));
-      const cocoExit = smoothstep(0.69, 0.75, p);
-      const tinIn = smoothstep(0.71, 0.79, p);
+        smoothstep(0.12, 0.23, p) * (1 - smoothstep(0.43, 0.52, p));
+      const rejoinPhase =
+        smoothstep(0.45, 0.53, p) * (1 - smoothstep(0.58, 0.63, p));
+      const rejoinDip =
+        smoothstep(0.43, 0.5, p) * (1 - smoothstep(0.52, 0.6, p));
 
-      const isSplit = openBowl > 0.015 || crackGap > 0.015;
+      const shakeT =
+        smoothstep(0.59, 0.66, p) * (1 - smoothstep(0.67, 0.72, p));
+      const burstSplit = smoothstep(0.67, 0.76, p);
+      const cocoExit = smoothstep(0.71, 0.77, p);
+      const tinIn = smoothstep(0.69, 0.79, p);
+
+      const isSplit = openBowl > 0.015 || burstSplit > 0.015;
       wholeCoconutMesh.visible = !isSplit;
       halvesGroup.visible = isSplit;
 
@@ -664,64 +779,118 @@ export default function ThreePalmoCoconutAndTin({
       const shakeX = shakeT > 0.02 ? Math.sin(t * 48) * 0.11 * shakeT : 0;
       const shakeZ = shakeT > 0.02 ? Math.cos(t * 42) * 0.07 * shakeT : 0;
 
-      coconutGroup.position.set(shakeX, Math.sin(t * 1.5) * 0.03, 0);
-      const cocoScale = (isDesktop ? 1.06 : 0.82) * (1 - cocoExit * 0.4);
+      // Smooth C1-continuous depth pull-in & scale-out ("comes in from inside") on vertical rejoin
+      const rejoinZoomScale = lerp(1.0, 0.76, rejoinDip);
+      const rejoinZOffset = lerp(0, -1.25, rejoinDip);
+
+      const centerLiftY = openBowl * 0.18;
+      coconutGroup.position.set(
+        shakeX,
+        Math.sin(t * 1.5) * 0.03 + centerLiftY,
+        rejoinZOffset,
+      );
+      const cocoScale =
+        (isDesktop ? 1.06 : 0.82) * rejoinZoomScale * (1 - cocoExit * 0.35);
       coconutGroup.scale.setScalar(cocoScale);
 
-      coconutGroup.rotation.x = lerp(0.18, 0.84, openBowl) + ptrY * 0.16;
+      // Rotation: Hero -> Centered Open Bowl -> Vertical Rejoin -> Whole Shake -> Split Reveal
+      const baseRotX = lerp(0.18, 0.88, openBowl);
+      const baseRotY = lerp(-0.24 + Math.sin(t * 0.55) * 0.14, 0, openBowl);
+      const baseRotZ = lerp(-0.14, 0, openBowl);
+
+      coconutGroup.rotation.x =
+        lerp(baseRotX, 0.24, rejoinPhase) + ptrY * 0.16;
       coconutGroup.rotation.y =
-        lerp(-0.24 + Math.sin(t * 0.55) * 0.14, 0, openBowl) + ptrX * 0.22;
-      coconutGroup.rotation.z = lerp(-0.14, 0, openBowl) + shakeZ;
+        lerp(baseRotY, -0.18, rejoinPhase) + ptrX * 0.22;
+      coconutGroup.rotation.z =
+        lerp(baseRotZ, 0.54, rejoinPhase) + shakeZ;
 
-      topHalf.position.y = openBowl * 3.6 + crackGap * 0.14;
-      topHalf.rotation.z = openBowl * 0.25 + crackGap * 0.08;
-      bottomHalf.position.y = -crackGap * 0.12;
+      // Top lifts straight up out of frame when open; on burst-split, top & bottom fly apart around emerging tin
+      topHalf.position.y = openBowl * 4.2 + burstSplit * 2.9;
+      topHalf.rotation.z = openBowl * 0.22 + burstSplit * 0.32;
+      bottomHalf.position.y = -burstSplit * 2.5;
+      bottomHalf.rotation.z = -burstSplit * 0.22;
 
-      // Update arrow-triggered 360° tin spin animation
+      // Update snappy arrow-triggered 3D flip & swap through edge-on 90°
       const spin = spinAnimRef.current;
       if (spin.startTime >= 0) {
         const nowSec = performance.now() / 1000;
         const elapsed = nowSec - spin.startTime;
         const progress = clamp01(elapsed / spin.duration);
-        // Cubic ease-out for crisp Palmo spin
-        const eased = 1 - Math.pow(1 - progress, 3);
-        spin.currentAngle = lerp(spin.startAngle, spin.targetAngle, eased);
 
-        // Swap label texture cleanly halfway through the spin when the back faces the viewer
-        if (!spin.swapped && progress >= 0.32 && spin.pendingFlavor) {
-          const nextTex = createCrispTinTexture(spin.pendingFlavor);
-          if (tinMatRef.current) {
-            tinMatRef.current.map = nextTex;
-            tinMatRef.current.needsUpdate = true;
+        if (progress < 0.5) {
+          const t1 = clamp01(progress / 0.5);
+          const easeIn = t1 * t1;
+          spin.currentAngle = lerp(
+            spin.startAngle,
+            spin.dir * (Math.PI * 0.5),
+            easeIn,
+          );
+        } else {
+          if (!spin.swapped && spin.pendingFlavor) {
+            const nextTex = tinTexCacheRef.current[spin.pendingFlavor.id];
+            if (nextTex && tinMatRef.current) {
+              tinMatRef.current.map = nextTex;
+              tinMatRef.current.needsUpdate = true;
+              if (nextTex.image && tinMeshRef.current) {
+                const aspect =
+                  nextTex.image.width / Math.max(1, nextTex.image.height);
+                tinMeshRef.current.scale.set(aspect, 1, 1);
+              }
+            }
+            spin.swapped = true;
           }
-          if (tinTexRef.current) {
-            tinTexRef.current.dispose();
-          }
-          tinTexRef.current = nextTex;
-          spin.swapped = true;
+          const t2 = clamp01((progress - 0.5) / 0.5);
+          const easeOut = 1 - Math.pow(1 - t2, 3);
+          spin.currentAngle = lerp(-spin.dir * (Math.PI * 0.5), 0, easeOut);
         }
 
         if (progress >= 1) {
-          spin.currentAngle = spin.targetAngle;
+          spin.currentAngle = 0;
           spin.startTime = -1;
         }
       }
 
-      // 3D Tin Reveal positioned cleanly on the RIGHT side on desktop (left side has content)
+      // 3D Tin Launches Kinetically FROM INSIDE the Coconut center -> arcs forward -> settles cleanly ABOVE arrows
       tinGroup.visible = tinIn > 0.02;
-      tinGroup.scale.setScalar((isDesktop ? 1.1 : 0.84) * tinIn);
+      const tinEase = 1 - Math.pow(1 - tinIn, 3);
+      const tinScale = (isDesktop ? 1.06 : 0.82) * lerp(0.18, 1.0, tinEase);
+      tinGroup.scale.setScalar(tinScale);
       const targetTinX = isDesktop ? 1.18 : 0;
-      const targetTinY = isDesktop ? 0.08 : 0.36;
+      const targetTinY = isDesktop ? 0.34 : 0.46;
+      const forwardArcZ = Math.sin(tinIn * Math.PI) * 0.48;
       tinGroup.position.set(
-        lerp(0, targetTinX, tinIn),
-        lerp(-1.1, targetTinY, tinIn) + Math.sin(t * 1.4) * 0.025 * tinIn,
-        0,
+        lerp(0, targetTinX, tinEase),
+        lerp(0.02, targetTinY, tinEase) + Math.sin(t * 1.65) * 0.03 * tinEase,
+        lerp(-0.45, 0, tinEase) + forwardArcZ,
       );
-      tinGroup.rotation.y =
-        smoothstep(0.71, 0.96, p) * Math.PI * 2 +
-        spin.currentAngle +
-        ptrX * 0.24;
-      tinGroup.rotation.x = 0.06 + ptrY * 0.12;
+
+      // Sweeping angled entrance from inside coconut settling cleanly facing the user
+      const revealTiltY = (1 - smoothstep(0.69, 0.79, p)) * -Math.PI * 0.42;
+      tinGroup.rotation.y = revealTiltY + spin.currentAngle + ptrX * 0.14;
+      tinGroup.rotation.x = 0.04 + Math.sin(tinIn * Math.PI) * 0.1 + ptrY * 0.1;
+      tinGroup.rotation.z =
+        Math.sin(tinIn * Math.PI) * -0.12 + Math.sin(t * 1.1) * 0.02 * tinEase;
+
+      // Update chilled frost mist burst particles around coconut->tin emergence
+      const mistVis =
+        smoothstep(0.67, 0.72, p) * (1 - smoothstep(0.76, 0.83, p));
+      mistMat.opacity = mistVis * 0.72;
+      mistPoints.visible = mistVis > 0.02;
+      if (mistPoints.visible) {
+        const mPos = mistGeo.attributes.position;
+        for (let i = 0; i < mistCount; i++) {
+          const s = mistSeeds[i];
+          const spread = 1 + mistVis * 1.35 * s.speed;
+          mPos.setXYZ(
+            i,
+            Math.cos(s.a + t * 0.4) * s.r * spread,
+            s.yOff * spread + Math.sin(t * 2 + i) * 0.06,
+            Math.sin(s.a + t * 0.4) * s.r * spread,
+          );
+        }
+        mPos.needsUpdate = true;
+      }
 
       renderer.render(scene, camera);
     };
@@ -731,8 +900,10 @@ export default function ThreePalmoCoconutAndTin({
     return () => {
       cancelAnimationFrame(rafId);
       obs.disconnect();
-      colorTex.dispose();
-      bumpTex.dispose();
+      brownCoco.colorTex.dispose();
+      brownCoco.bumpTex.dispose();
+      greenCoco.colorTex.dispose();
+      greenCoco.bumpTex.dispose();
       shellMat.dispose();
       meatMat.dispose();
       rimMat.dispose();
@@ -744,41 +915,60 @@ export default function ThreePalmoCoconutAndTin({
       topMeatGeo.dispose();
       rimGeo.dispose();
       waterGeo.dispose();
-      if (tinTexRef.current) tinTexRef.current.dispose();
-      tinBodyMat.dispose();
-      chromeMat.dispose();
-      darkRimMat.dispose();
-      bodyGeo.dispose();
-      topNeckGeo.dispose();
-      topLidGeo.dispose();
-      pullTabGeo.dispose();
-      botHeelGeo.dispose();
+      Object.values(texCache).forEach((tex) => tex.dispose());
+      tinMat.dispose();
+      tinPlaneGeo.dispose();
+      mistGeo.dispose();
+      mistMat.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === host) {
         host.removeChild(renderer.domElement);
       }
       tinMatRef.current = null;
-      tinTexRef.current = null;
+      tinMeshRef.current = null;
+      tinTexCacheRef.current = {};
+      shellMatRef.current = null;
+      cocoTexCacheRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [progressRef, pointerRef, reducedMotion]);
 
-  // Smoothly spin & swap tin texture when activeFlavor or spinSignal changes
+  // Swap 3D Coconut shell preset live without rebuilding the WebGL scene
+  useEffect(() => {
+    if (shellMatRef.current && cocoTexCacheRef.current) {
+      const isBrown = themePreset === "cream-cola";
+      const pack = isBrown
+        ? cocoTexCacheRef.current.brown
+        : cocoTexCacheRef.current.green;
+      shellMatRef.current.map = pack.colorTex;
+      shellMatRef.current.bumpMap = pack.bumpTex;
+      shellMatRef.current.bumpScale = isBrown ? 0.072 : 0.045;
+      shellMatRef.current.roughness = isBrown ? 0.88 : 0.56;
+      shellMatRef.current.needsUpdate = true;
+    }
+  }, [themePreset]);
+
+  // Smoothly spin & swap tin image texture when activeFlavor or spinSignal changes
   useEffect(() => {
     if (!tinMatRef.current) return;
 
     if (reducedMotion || !spinSignal || spinSignal.seq === 0) {
-      const nextTex = createCrispTinTexture(activeFlavor);
-      tinMatRef.current.map = nextTex;
-      tinMatRef.current.needsUpdate = true;
-      if (tinTexRef.current) tinTexRef.current.dispose();
-      tinTexRef.current = nextTex;
+      const nextTex = tinTexCacheRef.current[activeFlavor.id];
+      if (nextTex) {
+        tinMatRef.current.map = nextTex;
+        tinMatRef.current.needsUpdate = true;
+        if (nextTex.image && tinMeshRef.current) {
+          const aspect =
+            nextTex.image.width / Math.max(1, nextTex.image.height);
+          tinMeshRef.current.scale.set(aspect, 1, 1);
+        }
+      }
       return;
     }
 
     const spin = spinAnimRef.current;
     spin.startAngle = spin.currentAngle;
-    spin.targetAngle = spin.currentAngle + spinSignal.dir * Math.PI * 2;
+    spin.dir = spinSignal.dir >= 0 ? 1 : -1;
     spin.startTime = performance.now() / 1000;
     spin.pendingFlavor = activeFlavor;
     spin.swapped = false;

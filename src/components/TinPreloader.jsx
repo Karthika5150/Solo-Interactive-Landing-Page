@@ -30,9 +30,7 @@ function buildTinColumns() {
 function TinCard({ flavor, isEven }) {
   return (
     <div
-      className={`relative flex h-24 sm:h-28 w-full items-center justify-center overflow-hidden rounded-lg p-1.5 ${
-        isEven ? "bg-white" : "bg-[#F1F2F4]"
-      }`}
+      className="relative flex h-24 sm:h-28 w-full items-center justify-center overflow-hidden rounded-lg bg-white p-1.5"
       style={{ contain: "layout style paint" }}
     >
       <img
@@ -100,7 +98,7 @@ export default function TinPreloader({ open, onClose, reducedMotion }) {
       role="dialog"
       aria-modal="true"
       aria-label={`${BRAND_NAME} Cold-Press Loading`}
-      className="fixed inset-0 z-50 overflow-hidden bg-[#09090B] text-[#09090B] select-none"
+      className="fixed inset-0 z-50 overflow-hidden bg-red-600 text-white select-none"
     >
       <progress
         value={percent}
@@ -109,13 +107,13 @@ export default function TinPreloader({ open, onClose, reducedMotion }) {
         className="sr-only"
       />
 
-      {/* BACKSIDE: Oversized 3D-Tilted Vertical Flowing Grid with Crisp 6px Black Gaps */}
+      {/* BACKSIDE: Oversized 3D-Tilted Vertical Flowing Grid with Crisp 6px Red-600 Gaps */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 flex items-center justify-center overflow-hidden bg-[#09090B]"
+        className="absolute inset-0 flex items-center justify-center overflow-hidden bg-red-600"
       >
         <div
-          className="grid grid-cols-11 sm:grid-cols-13 lg:grid-cols-[repeat(15,minmax(0,1fr))] gap-[6px] w-[210vw] sm:w-[190vw] h-[220vh] shrink-0 bg-[#09090B] items-start justify-items-stretch will-change-transform"
+          className="grid grid-cols-11 sm:grid-cols-13 lg:grid-cols-[repeat(15,minmax(0,1fr))] gap-[6px] w-[210vw] sm:w-[190vw] h-[220vh] shrink-0 bg-red-600 items-start justify-items-stretch will-change-transform"
           style={{
             transform: `perspective(1300px) rotateX(14deg) rotateY(-9deg) rotateZ(-5deg) scale(${zoomScale.toFixed(3)})`,
             transformOrigin: "center center",
@@ -125,7 +123,7 @@ export default function TinPreloader({ open, onClose, reducedMotion }) {
           {columns.map((col) => (
             <div
               key={col.colIdx}
-              className={`relative h-full w-full overflow-hidden bg-[#09090B] ${
+              className={`relative h-full w-full overflow-hidden bg-red-600 ${
                 col.colIdx >= 12
                   ? "hidden lg:block"
                   : col.colIdx >= 9
@@ -171,21 +169,21 @@ export default function TinPreloader({ open, onClose, reducedMotion }) {
 
       {/* FOREGROUND: ONLY Editorial 0-100% Counter (No Top Logo or Buttons) */}
       <div className="relative z-10 flex h-full w-full flex-col items-center justify-center p-5 sm:p-8 pointer-events-none">
-        <div className="my-auto flex flex-col items-center justify-center rounded-[2rem] bg-white/90 backdrop-blur-md border border-[#09090B]/15 px-10 py-6 shadow-[0_24px_60px_rgba(0,0,0,0.35)]">
+        <div className="my-auto flex flex-col items-center justify-center rounded-[2rem] bg-white backdrop-blur-md border-2 border-black px-10 py-6 shadow-[6px_6px_0px_#000000]">
           <div className="flex items-baseline">
             <span
-              className="font-display text-[clamp(4.5rem,13vw,8.5rem)] font-extrabold leading-none tracking-[-0.05em] tabular-nums text-[#09090B]"
+              className="font-display text-[clamp(4.5rem,13vw,8.5rem)] font-extrabold leading-none tracking-[-0.05em] tabular-nums text-black"
               aria-live="polite"
             >
               {String(percent).padStart(2, "0")}
             </span>
-            <span className="ml-1 font-display text-2xl sm:text-4xl font-extrabold text-[#09090B]/75">
+            <span className="ml-1 font-display text-2xl sm:text-4xl font-extrabold text-red-600">
               %
             </span>
           </div>
-          <div className="mt-3 h-[3px] w-36 overflow-hidden rounded-full bg-[#09090B]/12">
+          <div className="mt-3 h-[4px] w-36 overflow-hidden rounded-full bg-black/15">
             <div
-              className="h-full bg-[#09090B] transition-[width] duration-75"
+              className="h-full bg-red-600 transition-[width] duration-75"
               style={{ width: `${percent}%` }}
             />
           </div>

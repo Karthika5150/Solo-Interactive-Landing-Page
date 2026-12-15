@@ -185,8 +185,8 @@ export default function SolaExperience() {
   );
 
   return (
-    <div className="relative w-full bg-[#F8F8F0] text-[#463721]">
-      {/* Preloader: Seamless Infinite 6px-gap Tin Wall + Clean 1->100 Number */}
+    <div className="relative w-full bg-red-600 text-white">
+      {/* Preloader: Seamless Infinite 6px-gap Red Tin Wall + Clean 1->100 Number */}
       <TinPreloader
         open={preloaderOpen}
         onClose={() => setPreloaderOpen(false)}
@@ -196,10 +196,10 @@ export default function SolaExperience() {
       {/* Top Scroll Progress Bar */}
       <div
         aria-hidden="true"
-        className="fixed top-0 left-0 right-0 z-40 h-1 bg-[#463721]/10 pointer-events-none"
+        className="fixed top-0 left-0 right-0 z-40 h-1 bg-black/20 pointer-events-none"
       >
         <div
-          className="scroll-progress-native h-full w-full bg-[#F4C430] origin-left"
+          className="scroll-progress-native h-full w-full origin-left bg-white"
           style={
             nativeProgressSupported
               ? undefined
@@ -208,12 +208,18 @@ export default function SolaExperience() {
         />
       </div>
 
-      {/* Floating Glass Navbar */}
+      {/* Floating iOS 26 Liquid Glass Navbar */}
       <header className="fixed top-4 left-0 right-0 z-30 flex justify-center px-4 pointer-events-none">
         <nav
           aria-label="Primary navigation"
-          className="pointer-events-auto flex items-center justify-between gap-3 sm:gap-7 rounded-full border border-[#463721]/15 bg-[#F8F8F0]/90 backdrop-blur-xl px-4 sm:px-6 py-2.5 shadow-[0_12px_36px_rgba(43,33,19,0.12)]"
+          className="liquid-glass-26 pointer-events-auto relative overflow-hidden flex items-center justify-between gap-3 sm:gap-7 rounded-full px-4 sm:px-6 py-2.5"
         >
+          {/* Specular top liquid refraction highlight */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent"
+          />
+
           <button
             type="button"
             onClick={() => {
@@ -226,38 +232,38 @@ export default function SolaExperience() {
                 });
               }
             }}
-            className="font-display text-sm sm:text-base font-extrabold uppercase tracking-[0.14em] text-[#463721] cursor-pointer"
+            className="font-display text-sm sm:text-base font-extrabold uppercase tracking-[0.14em] text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)] cursor-pointer"
           >
             {BRAND_NAME}
-            <span className="text-[#E83E58]">.</span>
+            <span className="text-black">.</span>
           </button>
 
-          <div className="hidden md:flex items-center gap-5 font-digital text-[11px] font-bold uppercase tracking-[0.18em] text-[#463721]/80">
+          <div className="hidden md:flex items-center gap-5 font-digital text-[11px] font-bold uppercase tracking-[0.18em] text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)]">
             <button
               type="button"
               onClick={() => scrollToSection("the-burst")}
-              className="hover:text-[#463721] cursor-pointer"
+              className="hover:text-black transition-colors cursor-pointer"
             >
               The Burst
             </button>
             <button
               type="button"
               onClick={() => scrollToSection("shop")}
-              className="hover:text-[#463721] cursor-pointer"
+              className="hover:text-black transition-colors cursor-pointer"
             >
               Tins
             </button>
             <button
               type="button"
               onClick={() => scrollToSection("craft")}
-              className="hover:text-[#463721] cursor-pointer"
+              className="hover:text-black transition-colors cursor-pointer"
             >
               Craft
             </button>
             <button
               type="button"
               onClick={() => scrollToSection("reviews")}
-              className="hover:text-[#463721] cursor-pointer"
+              className="hover:text-black transition-colors cursor-pointer"
             >
               Slice Game
             </button>
@@ -267,14 +273,14 @@ export default function SolaExperience() {
             <button
               type="button"
               onClick={() => setPreloaderOpen(true)}
-              className="neo-pill bg-white px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#231B15] cursor-pointer"
+              className="neo-pill bg-white px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-black hover:bg-red-600 hover:text-white cursor-pointer"
             >
               Replay Loader
             </button>
             <button
               type="button"
               onClick={() => setBagOpen((o) => !o)}
-              className="neo-btn bg-[#F4C430] text-[#231B15] px-4 py-1.5 text-xs font-bold uppercase tracking-wider cursor-pointer"
+              className="neo-btn bg-black text-white px-4 py-1.5 text-xs font-bold uppercase tracking-wider hover:bg-white hover:text-black cursor-pointer"
             >
               Bag ({totalItems})
             </button>
@@ -287,16 +293,16 @@ export default function SolaExperience() {
         <aside
           aria-label="Shopping bag"
           data-lenis-prevent
-          className="fixed top-20 right-4 sm:right-8 z-40 w-[calc(100%-2rem)] max-w-md rounded-3xl border border-[#463721]/20 bg-[#F8F8F0] p-6 text-[#463721] shadow-2xl"
+          className="fixed top-20 right-4 sm:right-8 z-40 w-[calc(100%-2rem)] max-w-md rounded-xl border-2 border-black bg-white p-6 text-black shadow-[6px_6px_0px_#000000]"
         >
-          <div className="flex items-center justify-between border-b border-[#463721]/15 pb-3">
+          <div className="flex items-center justify-between border-b border-black/15 pb-3">
             <h2 className="font-display text-lg font-extrabold uppercase">
               Your Chilled Tin Bag
             </h2>
             <button
               type="button"
               onClick={() => setBagOpen(false)}
-              className="rounded-full px-2.5 py-1 font-digital text-xs uppercase hover:bg-[#463721]/10 cursor-pointer"
+              className="rounded-full px-2.5 py-1 font-digital text-xs uppercase hover:bg-black hover:text-white cursor-pointer"
             >
               Close
             </button>
@@ -304,25 +310,25 @@ export default function SolaExperience() {
 
           {orderPlaced ? (
             <div className="py-8 text-center">
-              <p className="font-digital text-xs uppercase tracking-[0.2em] text-[#8F6B13]">
+              <p className="font-digital text-xs uppercase tracking-[0.2em] text-red-600">
                 ORDER CONFIRMED
               </p>
               <p className="mt-2 font-display text-2xl font-extrabold uppercase">
                 CHILLED TINS QUEUED
               </p>
-              <p className="mt-2 text-sm text-[#463721]/75">
+              <p className="mt-2 text-sm text-black/75">
                 Your cold-pressed aluminum tins are packed for 24-hour icy
                 dispatch.
               </p>
             </div>
           ) : bag.length === 0 ? (
-            <p className="py-6 text-sm text-[#463721]/70">
+            <p className="py-6 text-sm text-black/70">
               Your chill bag is empty. Add Watermelon Coconut, Coconut Lime,
               Extra Coconut, Strawberry Lime, or Health ABC Lime tins below.
             </p>
           ) : (
             <>
-              <ul className="divide-y divide-[#463721]/10 my-3 max-h-64 overflow-y-auto">
+              <ul className="divide-y divide-black/10 my-3 max-h-64 overflow-y-auto">
                 {bag.map((item) => (
                   <li
                     key={item.skuKey}
@@ -332,13 +338,13 @@ export default function SolaExperience() {
                       <img
                         src={item.image}
                         alt={item.name}
-                        className="h-12 w-12 rounded-xl bg-white object-contain mix-blend-multiply p-1 border border-[#463721]/10"
+                        className="h-12 w-12 rounded-xl bg-white object-contain mix-blend-multiply p-1 border border-black/15"
                       />
                       <div>
                         <p className="font-display text-sm font-bold uppercase">
                           {item.name}
                         </p>
-                        <p className="font-digital text-[11px] text-[#8F6B13]">
+                        <p className="font-digital text-[11px] text-red-600">
                           {item.vessel} • {item.packLabel} — ${item.unitPrice}
                         </p>
                       </div>
@@ -349,7 +355,7 @@ export default function SolaExperience() {
                         type="button"
                         onClick={() => updateBagQty(item.skuKey, -1)}
                         aria-label={`Decrease quantity of ${item.name}`}
-                        className="h-7 w-7 rounded-full border border-[#463721]/25 font-digital text-sm cursor-pointer"
+                        className="h-7 w-7 rounded-full border border-black/30 font-digital text-sm cursor-pointer"
                       >
                         -
                       </button>
@@ -360,7 +366,7 @@ export default function SolaExperience() {
                         type="button"
                         onClick={() => updateBagQty(item.skuKey, 1)}
                         aria-label={`Increase quantity of ${item.name}`}
-                        className="h-7 w-7 rounded-full border border-[#463721]/25 font-digital text-sm cursor-pointer"
+                        className="h-7 w-7 rounded-full border border-black/30 font-digital text-sm cursor-pointer"
                       >
                         +
                       </button>
@@ -369,7 +375,7 @@ export default function SolaExperience() {
                 ))}
               </ul>
 
-              <div className="pt-4 border-t border-[#463721]/15 space-y-3">
+              <div className="pt-4 border-t border-black/15 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="font-digital text-xs uppercase tracking-widest">
                     SUBTOTAL
@@ -384,7 +390,7 @@ export default function SolaExperience() {
                     setOrderPlaced(true);
                     setBag([]);
                   }}
-                  className="neo-btn w-full bg-[#F4C430] text-[#231B15] py-3 text-xs font-bold uppercase tracking-[0.14em] cursor-pointer"
+                  className="neo-btn w-full bg-red-600 text-white py-3 text-xs font-bold uppercase tracking-[0.14em] hover:bg-black cursor-pointer"
                 >
                   Checkout Chilled Tins →
                 </button>
@@ -400,6 +406,7 @@ export default function SolaExperience() {
           activeFlavorId={activeFlavorId}
           onChangeFlavor={setActiveFlavorId}
           onQuickAdd={addToBag}
+          themePreset="green-silver"
           reducedMotion={reducedMotion}
           lenisRef={lenisRef}
         />

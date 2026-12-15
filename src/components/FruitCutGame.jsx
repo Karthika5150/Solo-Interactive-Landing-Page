@@ -41,6 +41,24 @@ const FRUIT_TYPES = [
     radius: 34,
     juice: "#A7D129",
   },
+  {
+    id: "green-coconut",
+    label: "Green Tender Coconut",
+    src: "/images/game/green-coconut.png",
+    points: 2,
+    drawHeight: 98,
+    radius: 40,
+    juice: "#D9FAF4",
+  },
+  {
+    id: "brown-coconut",
+    label: "Brown Coconut",
+    src: "/images/game/brown-coconut.png",
+    points: 2,
+    drawHeight: 92,
+    radius: 40,
+    juice: "#F4F6F0",
+  },
 ];
 
 const BOMB_SPEC = {
@@ -666,7 +684,7 @@ export function FruitCutCanvas({ canvasRef }) {
   return (
     <canvas
       ref={canvasRef}
-      aria-label="Full-section interactive fruit slicing game. Hover over flying pineapples, blood oranges, beetroots, and limes to cut them while avoiding bombs."
+      aria-label="Full-section interactive fruit slicing game. Hover over flying pineapples, blood oranges, beetroots, limes, green coconuts, and brown coconuts to cut them while avoiding bombs."
       className="pointer-events-none absolute inset-0 z-20 block h-full w-full"
     />
   );
@@ -688,30 +706,30 @@ export function FruitScoreSidebar({
     <div
       onPointerEnter={(e) => e.stopPropagation()}
       onPointerMove={(e) => e.stopPropagation()}
-      className="relative z-30 rounded-3xl border border-[#F8F8F0]/18 bg-[#21180D]/90 backdrop-blur-md p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-[0_20px_50px_rgba(0,0,0,0.35)] cursor-default"
+      className="relative z-30 rounded-2xl border-2 border-black bg-white text-[#1A0808] p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-[6px_6px_0px_#000000] cursor-default"
     >
       <div>
         <div className="flex items-center justify-between gap-2">
-          <span className="font-digital text-[11px] uppercase tracking-[0.22em] text-[#FFD84D]">
+          <span className="font-digital text-[11px] font-bold uppercase tracking-[0.22em] text-red-600">
             SCORE
           </span>
           {combo > 1 && (
-            <span className="rounded-full bg-[#F4C430] text-[#2B2113] px-2.5 py-0.5 font-digital text-[10px] font-bold uppercase tracking-wider">
+            <span className="rounded-md border-2 border-black bg-[#FFD84D] text-[#1A0808] px-2.5 py-0.5 font-digital text-[10px] font-bold uppercase tracking-wider shadow-[2px_2px_0px_#000000]">
               {combo}x COMBO
             </span>
           )}
         </div>
 
         {/* Score & Best Score */}
-        <div className="mt-3 flex items-baseline justify-between gap-4 border-b border-[#F8F8F0]/10 pb-3.5">
-          <p className="font-digital text-5xl font-bold tabular-nums tracking-tight text-[#F8F8F0]">
+        <div className="mt-3 flex items-baseline justify-between gap-4 border-b-2 border-black/15 pb-3.5">
+          <p className="font-digital text-5xl font-bold tabular-nums tracking-tight text-[#1A0808]">
             {String(score).padStart(2, "0")}
           </p>
           <div className="text-right">
-            <p className="font-digital text-[10px] uppercase tracking-[0.18em] text-[#F8F8F0]/55">
+            <p className="font-digital text-[10px] font-bold uppercase tracking-[0.18em] text-[#1A0808]/60">
               BEST
             </p>
-            <p className="font-digital text-xl font-bold tabular-nums text-[#F4C430]">
+            <p className="font-digital text-xl font-bold tabular-nums text-red-600">
               {String(bestScore).padStart(2, "0")}
             </p>
           </div>
@@ -719,7 +737,7 @@ export function FruitScoreSidebar({
 
         {/* Bomb Strikes shown with Dots */}
         <div className="mt-4 flex items-center justify-between gap-3">
-          <span className="font-digital text-[10px] uppercase tracking-[0.18em] text-[#F8F8F0]/70">
+          <span className="font-digital text-[10px] font-bold uppercase tracking-[0.18em] text-[#1A0808]/75">
             BOMB STRIKES
           </span>
           <div
@@ -732,10 +750,8 @@ export function FruitScoreSidebar({
                 <span
                   key={idx}
                   aria-hidden="true"
-                  className={`h-3.5 w-3.5 rounded-full transition-all duration-200 ${
-                    hit
-                      ? "bg-red-500 scale-110 shadow-[0_0_10px_rgba(239,68,68,0.85)]"
-                      : "border border-[#F8F8F0]/35 bg-[#F8F8F0]/15"
+                  className={`h-3.5 w-3.5 rounded-full border-2 border-black transition-all duration-200 ${
+                    hit ? "bg-red-600 scale-110" : "bg-[#FFF5F5]"
                   }`}
                 />
               );
@@ -744,28 +760,27 @@ export function FruitScoreSidebar({
         </div>
       </div>
 
-      {/* Controls */}
-      <div className="space-y-2 pt-3 border-t border-[#F8F8F0]/10">
+      {/* 3D Controls */}
+      <div className="space-y-2.5 pt-3 border-t-2 border-black/15">
         <button
           type="button"
           onClick={onSliceOne}
-          className="w-full rounded-full bg-[#F4C430] text-[#2B2113] py-2.5 font-digital text-xs font-bold uppercase tracking-[0.18em] hover:bg-[#FFD84D] transition-colors cursor-pointer"
+          className="neo-btn neo-btn-black w-full bg-[#FFD84D] text-[#1A0808] py-2.5 font-digital text-xs font-bold uppercase tracking-[0.18em] hover:bg-red-600 hover:text-white cursor-pointer"
         >
           Slice Fruit
         </button>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2.5">
           <button
             type="button"
             onClick={onTogglePause}
-            aria-pressed={paused}
-            className="rounded-full border border-[#F8F8F0]/25 text-[#F8F8F0] py-2 font-digital text-[10px] font-bold uppercase tracking-wider hover:border-[#F4C430] hover:text-[#FFD84D] transition-colors cursor-pointer"
+            className="neo-btn neo-btn-black bg-white text-[#1A0808] py-2 font-digital text-[10px] font-bold uppercase tracking-wider hover:bg-[#FFD84D] cursor-pointer"
           >
             {paused ? "Resume" : "Pause"}
           </button>
           <button
             type="button"
             onClick={onReset}
-            className="rounded-full border border-[#F8F8F0]/25 text-[#F8F8F0] py-2 font-digital text-[10px] font-bold uppercase tracking-wider hover:border-[#F4C430] hover:text-[#FFD84D] transition-colors cursor-pointer"
+            className="neo-btn neo-btn-black bg-red-600 text-white py-2 font-digital text-[10px] font-bold uppercase tracking-wider hover:bg-[#1A0808] cursor-pointer"
           >
             Reset
           </button>

@@ -1,14 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --palmo-cream: #f8f8f0;
-  --palmo-earth: #463721;
-  --palmo-earth-deep: #2b2113;
-  --palmo-gold: #f4c430;
-  --palmo-gold-bright: #ffd84d;
-  --palmo-orange: #ea6d24;
-  --palmo-beetrlime: #9e1b44;
-  --palmo-lime: #88b023;
+  --palmo-cream: #dc2626;
+  --palmo-earth: #ffffff;
+  --palmo-earth-deep: #000000;
+  --palmo-gold: #ffffff;
+  --palmo-gold-bright: #ffffff;
+  --palmo-orange: #dc2626;
+  --palmo-beetrlime: #dc2626;
+  --palmo-lime: #dc2626;
 }
 
 /* Lenis smooth scroll base rules */
@@ -54,96 +54,149 @@ body {
   font-family: var(--font-button), var(--font-sans), system-ui, sans-serif;
 }
 
-/* Neo-brutalist tactile button formats matching uploaded reference */
+/* Tactile Neo-Brutalist Button & Pill Styles */
 .neo-btn {
   font-family: var(--font-button), var(--font-sans), system-ui, sans-serif;
-  border: 2px solid #231b15;
+  border: 2px solid #000000;
   border-radius: 6px;
-  box-shadow: 4px 4px 0px #231b15;
+  box-shadow: 4px 4px 0px #000000;
   transition:
-    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 150ms ease,
     color 150ms ease;
 }
 
 .neo-btn:hover {
   transform: translate(-1px, -1px);
-  box-shadow: 5px 5px 0px #231b15;
+  box-shadow: 5px 5px 0px #000000;
 }
 
 .neo-btn:active {
   transform: translate(3px, 3px);
-  box-shadow: 0px 0px 0px #231b15;
+  box-shadow: 0px 0px 0px #000000;
+}
+
+.neo-btn-black {
+  border-color: #000000;
+  box-shadow: 4px 4px 0px #000000;
+}
+
+.neo-btn-black:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 6px 6px 0px #000000;
+}
+
+.neo-btn-black:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0px 0px 0px #000000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neo-btn,
+  .neo-btn-black,
+  .neo-circle-btn,
+  .neo-pill {
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+  .neo-btn:hover,
+  .neo-btn:active,
+  .neo-btn-black:hover,
+  .neo-btn-black:active {
+    transform: none;
+  }
 }
 
 .neo-btn:focus-visible,
 .neo-circle-btn:focus-visible,
 .neo-pill:focus-visible {
-  outline: 2px solid #231b15;
+  outline: 2px solid #ffffff;
   outline-offset: 3px;
 }
 
 .neo-circle-btn {
   font-family: var(--font-button), var(--font-sans), system-ui, sans-serif;
-  border: 2px solid #231b15;
+  border: 2px solid #000000;
   border-radius: 9999px;
-  box-shadow: 4px 4px 0px #231b15;
+  box-shadow: 4px 4px 0px #000000;
   transition:
-    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 150ms ease,
     color 150ms ease;
 }
 
 .neo-circle-btn:hover {
   transform: translate(-1px, -1px);
-  box-shadow: 5px 5px 0px #231b15;
+  box-shadow: 5px 5px 0px #000000;
 }
 
 .neo-circle-btn:active {
   transform: translate(3px, 3px);
-  box-shadow: 0px 0px 0px #231b15;
+  box-shadow: 0px 0px 0px #000000;
 }
 
 .neo-pill {
   font-family: var(--font-button), var(--font-sans), system-ui, sans-serif;
-  border: 2px solid #231b15;
+  border: 2px solid #000000;
   border-radius: 6px;
-  box-shadow: 3px 3px 0px #231b15;
+  box-shadow: 3px 3px 0px #000000;
   transition:
-    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 150ms ease,
     color 150ms ease;
 }
 
 .neo-pill:hover {
   transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0px #231b15;
+  box-shadow: 4px 4px 0px #000000;
 }
 
 .neo-pill:active {
   transform: translate(2px, 2px);
-  box-shadow: 0px 0px 0px #231b15;
+  box-shadow: 0px 0px 0px #000000;
+}
+
+/* Apple iOS 26 Liquid Glass surface */
+.liquid-glass-26 {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.26) 0%,
+    rgba(255, 255, 255, 0.12) 48%,
+    rgba(185, 28, 28, 0.22) 100%
+  );
+  backdrop-filter: blur(26px) saturate(185%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  box-shadow:
+    0 20px 50px rgba(69, 10, 10, 0.32),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.65),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.18);
+}
+
+/* 2027 Subtle Floating Tin Levitation */
+@keyframes tin-float-idle {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0) rotate(1.2deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tin-float-idle {
+    animation: tin-float-idle 4.2s ease-in-out infinite;
+  }
 }
 
 /* Directional flavour content reveal animation */
-@keyframes flavor-slide-from-right {
+@keyframes flavor-slide-ltr {
   from {
     opacity: 0;
-    transform: translate3d(28px, 0, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-@keyframes flavor-slide-from-left {
-  from {
-    opacity: 0;
-    transform: translate3d(-28px, 0, 0);
+    transform: translate3d(-40px, 0, 0);
   }
   to {
     opacity: 1;
@@ -152,11 +205,9 @@ body {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .flavor-enter-next {
-    animation: flavor-slide-from-right 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  .flavor-enter-prev {
-    animation: flavor-slide-from-left 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  .flavor-ltr-item {
+    animation: flavor-slide-ltr 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: var(--stagger, 0ms);
   }
 }
 

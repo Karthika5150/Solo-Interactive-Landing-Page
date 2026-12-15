@@ -48,7 +48,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body
-        className={`${bricolage.variable} ${instrumentSerif.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} ${spaceGrotesk.variable} font-sans antialiased bg-[#F8F8F0] text-[#463721] selection:bg-[#F4C430] selection:text-[#2B2113]`}
+        className={`${bricolage.variable} ${instrumentSerif.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} ${spaceGrotesk.variable} font-sans antialiased bg-red-600 text-white selection:bg-black selection:text-white`}
       >
         {children}
       </body>

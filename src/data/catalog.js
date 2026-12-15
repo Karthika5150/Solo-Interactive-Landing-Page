@@ -16,6 +16,7 @@ export const TIN_FLAVORS = [
     secondary: "#8CD125",
     pillBg: "#FFE2E7",
     tinImage: "/images/tins/watermelon-coconut-tin.jpg",
+    tinCutout: "/images/tins/watermelon-coconut-tin-cutout.png",
     fruitImage: "/images/fruits/watermelon-real.jpg",
     priceTin: 22,
     brix: "14.2°",
@@ -44,6 +45,7 @@ export const TIN_FLAVORS = [
     secondary: "#A7E838",
     pillBg: "#E3F8DC",
     tinImage: "/images/tins/coconut-lime-tin.jpg",
+    tinCutout: "/images/tins/coconut-lime-tin-cutout.png",
     fruitImage: "/images/game/lime.png",
     priceTin: 21,
     brix: "11.5°",
@@ -72,6 +74,7 @@ export const TIN_FLAVORS = [
     secondary: "#D7F9F1",
     pillBg: "#DCF7F4",
     tinImage: "/images/tins/coconut-water-tin.jpg",
+    tinCutout: "/images/tins/coconut-water-tin-cutout.png",
     fruitImage: "/images/tins/coconut-water-tin.jpg",
     priceTin: 20,
     brix: "9.8°",
@@ -100,6 +103,7 @@ export const TIN_FLAVORS = [
     secondary: "#9AD829",
     pillBg: "#FFD9E2",
     tinImage: "/images/tins/strawberry-lime-tin.jpg",
+    tinCutout: "/images/tins/strawberry-lime-tin-cutout.png",
     fruitImage: "/images/tins/strawberry-lime-tin.jpg",
     priceTin: 23,
     brix: "15.8°",
@@ -128,6 +132,7 @@ export const TIN_FLAVORS = [
     secondary: "#D9F973",
     pillBg: "#E9F9C8",
     tinImage: "/images/tins/all-lime-tin.jpg",
+    tinCutout: "/images/tins/all-lime-tin-cutout.png",
     fruitImage: "/images/game/lime.png",
     priceTin: 21,
     brix: "11.0°",
@@ -156,6 +161,7 @@ export const TIN_FLAVORS = [
     secondary: "#F38C2C",
     pillBg: "#F9DCE6",
     tinImage: "/images/tins/health-abc-tin.jpg",
+    tinCutout: "/images/tins/health-abc-tin-cutout.png",
     fruitImage: "/images/game/beetroot.png",
     priceTin: 24,
     brix: "16.4°",
@@ -184,6 +190,7 @@ export const TIN_FLAVORS = [
     secondary: "#88B023",
     pillBg: "#FFF4CC",
     tinImage: "/images/tins/pineapple-lime-tin.jpg",
+    tinCutout: "/images/tins/pineapple-lime-tin-cutout.png",
     fruitImage: "/images/game/pineapple.png",
     priceTin: 22,
     brix: "18.4°",
@@ -216,7 +223,7 @@ export const SCROLL_CHAPTERS = [
     metricLabel: "BRIX SWEETNESS",
     badge: "SINGLE ORIGIN",
     stageBg:
-      "radial-gradient(circle at 50% 48%, #c7b471 0%, #9b894d 58%, #463721 100%)",
+      "radial-gradient(circle at 50% 48%, #ef4444 0%, #dc2626 56%, #7f1d1d 100%)",
   },
   {
     id: "burst",
@@ -230,7 +237,7 @@ export const SCROLL_CHAPTERS = [
     metricLabel: "MPA COLD PRESS",
     badge: "ZERO HEAT",
     stageBg:
-      "radial-gradient(circle at 50% 48%, #d6b65b 0%, #9d7f36 56%, #3d2e1a 100%)",
+      "radial-gradient(circle at 50% 48%, #f87171 0%, #dc2626 54%, #991b1b 100%)",
   },
   {
     id: "sealed",
@@ -244,7 +251,7 @@ export const SCROLL_CHAPTERS = [
     metricLabel: "ADDED SUGAR",
     badge: "100% CHILLED TIN",
     stageBg:
-      "radial-gradient(circle at 50% 48%, #bda766 0%, #7d6b39 54%, #2b2113 100%)",
+      "radial-gradient(circle at 50% 48%, #dc2626 0%, #b91c1c 56%, #7f1d1d 100%)",
   },
 ];
 

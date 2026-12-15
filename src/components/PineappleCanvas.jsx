@@ -251,23 +251,23 @@ export default function PineappleCanvas({
         ref={stageRef}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
-        className="relative min-h-screen w-full overflow-hidden flex flex-col justify-between px-5 sm:px-10 lg:px-16 py-8 transition-[background] duration-700"
-        style={{ background: chapter.stageBg }}
+        className="relative min-h-screen w-full bg-red-600 overflow-hidden flex flex-col justify-between px-5 sm:px-10 lg:px-16 py-8  duration-700"
+       
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_36%,rgba(43,33,19,0.58)_100%)]"
+          className="pointer-events-none absolute inset-0 "
         />
 
         {/* Top HUD */}
         <div className="relative z-20 flex items-center justify-between pt-14 sm:pt-16">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#F8F8F0]/25 bg-[#2B2113]/45 backdrop-blur-md px-3.5 py-1.5 text-[11px] font-digital tracking-widest uppercase text-[#F8F8F0]">
-            <span className="h-2 w-2 rounded-full bg-[#F4C430]" />
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#7F1D1D]/75 backdrop-blur-md px-3.5 py-1.5 text-[11px] font-digital tracking-widest uppercase text-white">
+            <span className="h-2 w-2 rounded-full bg-[#FFD84D]" />
             {chapter.eyebrow}
           </span>
 
-          <div className="flex items-center gap-3 rounded-full border border-[#F8F8F0]/25 bg-[#2B2113]/50 backdrop-blur-md px-4 py-1.5 text-[#F8F8F0]">
-            <span className="text-[11px] font-digital uppercase tracking-widest text-[#F8F8F0]/70">
+          <div className="flex items-center gap-3 rounded-full border border-white/25 bg-[#7F1D1D]/80 backdrop-blur-md px-4 py-1.5 text-white">
+            <span className="text-[11px] font-digital uppercase tracking-widest text-white/75">
               POUR
             </span>
             <span className="font-digital text-sm sm:text-base font-bold text-[#FFD84D] tabular-nums">
@@ -276,102 +276,104 @@ export default function PineappleCanvas({
           </div>
         </div>
 
-        {/* Center Blended Cinema Canvas + Synced Cards */}
-        <div className="relative z-10 my-auto flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-12 py-4">
-          <div className="w-full lg:w-[340px] order-2 lg:order-1">
-            <div className="rounded-3xl border border-[#F8F8F0]/20 bg-[#2B2113]/58 backdrop-blur-xl p-6 text-[#F8F8F0] shadow-2xl transition-all duration-500">
-              <div className="flex items-center justify-between mb-3">
-                <span className="font-digital text-xs tracking-widest text-[#FFD84D]">
-                  CHAPTER {chapter.num} / 03
-                </span>
-                <span className="rounded-full bg-[#F4C430] px-2.5 py-0.5 text-[10px] font-digital font-bold tracking-wider text-[#2B2113]">
-                  {chapter.badge}
-                </span>
-              </div>
+        {/* Center White Editorial Container holding Side Content + Video Animation + Telemetry */}
+        <div className="relative z-10 my-auto max-w-7xl mx-auto w-full rounded-[2.5rem] bg-white text-[#1A0808] p-5 sm:p-8 lg:p-10 shadow-[0_32px_90px_rgba(69,10,10,0.42)] border border-white/80">
+          <div className="flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-8">
+            <div className="w-full lg:w-[320px] order-2 lg:order-1">
+              <div className="rounded-[1.75rem] border border-red-100 bg-[#FFF5F5] p-6 text-[#1A0808] transition-all duration-500">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="font-digital text-xs font-bold tracking-widest text-red-600">
+                    CHAPTER {chapter.num} / 03
+                  </span>
+                  <span className="rounded-full bg-red-600 px-2.5 py-0.5 text-[10px] font-digital font-bold tracking-wider text-white">
+                    {chapter.badge}
+                  </span>
+                </div>
 
-              <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase leading-[1.02] tracking-tight text-[#F8F8F0]">
-                {chapter.title}
-              </h2>
+                <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase leading-[1.02] tracking-tight text-[#1A0808]">
+                  {chapter.title}
+                </h2>
 
-              <p className="mt-3 text-sm leading-relaxed text-[#F8F8F0]/80">
-                {chapter.description}
-              </p>
+                <p className="mt-3 text-sm leading-relaxed text-[#1A0808]/75">
+                  {chapter.description}
+                </p>
 
-              <div className="mt-5 flex items-center gap-2">
-                {SCROLL_CHAPTERS.map((item, idx) => {
-                  const isActive = idx === activeChapter;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => selectChapter(idx)}
-                      className={`flex-1 rounded-full py-1.5 text-[11px] font-digital font-bold tracking-wider transition-colors cursor-pointer ${
-                        isActive
-                          ? "bg-[#F4C430] text-[#2B2113]"
-                          : "bg-[#F8F8F0]/10 text-[#F8F8F0]/75 hover:bg-[#F8F8F0]/20"
-                      }`}
-                    >
-                      {item.num}
-                    </button>
-                  );
-                })}
+                <div className="mt-5 flex items-center gap-2">
+                  {SCROLL_CHAPTERS.map((item, idx) => {
+                    const isActive = idx === activeChapter;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => selectChapter(idx)}
+                        className={`flex-1 rounded-full py-1.5 text-[11px] font-digital font-bold tracking-wider transition-all cursor-pointer ${
+                          isActive
+                            ? "bg-red-600 text-white shadow-md"
+                            : "bg-white text-[#1A0808]/75 border border-red-100 hover:bg-red-50"
+                        }`}
+                      >
+                        {item.num}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className="relative order-1 lg:order-2 w-full max-w-[680px]">
-            <div
-              ref={canvasWrapRef}
-              className="relative aspect-video w-full overflow-hidden rounded-[2rem] border border-[#F8F8F0]/25 shadow-[0_32px_90px_rgba(20,14,6,0.55)] transition-transform duration-300 ease-out will-change-transform"
-            >
-              <canvas
-                ref={canvasRef}
-                className="block h-full w-full"
-                aria-label={`Cold-pressed pineapple animation frame, ${chapter.title}`}
-              />
+            <div className="relative order-1 lg:order-2 w-full flex-1 max-w-[640px]">
               <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 rounded-[2rem] ring-1 ring-inset ring-white/15 bg-[radial-gradient(circle_at_center,transparent_58%,rgba(43,33,19,0.32)_100%)]"
-              />
-            </div>
-          </div>
-
-          <div className="w-full lg:w-[240px] order-3 flex lg:flex-col justify-between gap-4">
-            <div className="flex-1 rounded-3xl border border-[#F8F8F0]/20 bg-[#F8F8F0]/95 p-5 text-[#463721] shadow-xl">
-              <p className="font-digital text-[10px] uppercase tracking-[0.2em] text-[#463721]/60">
-                LIVE TELEMETRY
-              </p>
-              <p className="mt-2 font-digital text-4xl sm:text-5xl font-bold tracking-tight text-[#463721] tabular-nums">
-                {chapter.metricValue}
-              </p>
-              <p className="mt-1 font-digital text-xs font-bold tracking-wider text-[#8F6B13]">
-                {chapter.metricLabel}
-              </p>
-            </div>
-
-            <div className="hidden sm:flex flex-1 rounded-3xl border border-[#F8F8F0]/20 bg-[#2B2113]/58 backdrop-blur-xl p-5 text-[#F8F8F0] flex-col justify-between">
-              <span className="font-digital text-[10px] uppercase tracking-[0.2em] text-[#F8F8F0]/60">
-                LENIS + GSAP
-              </span>
-              <div className="mt-2 flex items-baseline justify-between">
-                <span className="font-display text-lg font-bold">
-                  100% COLD
-                </span>
-                <span className="font-digital text-xs text-[#FFD84D]">
-                  250 ML
-                </span>
-              </div>
-              <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#F8F8F0]/15">
-                <div
-                  className="h-full rounded-full bg-[#F4C430] transition-[width] duration-150"
-                  style={{ width: `${Math.max(6, pourPercent)}%` }}
+                ref={canvasWrapRef}
+                className="relative aspect-video w-full overflow-hidden rounded-[1.75rem] border border-red-100 shadow-[0_20px_50px_rgba(26,8,8,0.16)] transition-transform duration-300 ease-out will-change-transform"
+              >
+                <canvas
+                  ref={canvasRef}
+                  className="block h-full w-full"
+                  aria-label={`Cold-pressed pineapple animation frame, ${chapter.title}`}
                 />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-[1.75rem] ring-1 ring-inset ring-black/5 bg-[radial-gradient(circle_at_center,transparent_62%,rgba(26,8,8,0.12)_100%)]"
+                />
+              </div>
+            </div>
+
+            <div className="w-full lg:w-[230px] order-3 flex lg:flex-col justify-between gap-4">
+              <div className="flex-1 rounded-[1.75rem] border border-red-100 bg-[#FFF5F5] p-5 text-[#1A0808]">
+                <p className="font-digital text-[10px] uppercase tracking-[0.2em] text-[#1A0808]/55">
+                  LIVE TELEMETRY
+                </p>
+                <p className="mt-2 font-digital text-4xl sm:text-5xl font-bold tracking-tight text-[#1A0808] tabular-nums">
+                  {chapter.metricValue}
+                </p>
+                <p className="mt-1 font-digital text-xs font-bold tracking-wider text-red-600">
+                  {chapter.metricLabel}
+                </p>
+              </div>
+
+              <div className="hidden sm:flex flex-1 rounded-[1.75rem] bg-gradient-to-br from-red-600 to-red-700 p-5 text-white flex-col justify-between shadow-lg">
+                <span className="font-digital text-[10px] uppercase tracking-[0.2em] text-white/75">
+                  LENIS + GSAP
+                </span>
+                <div className="mt-2 flex items-baseline justify-between">
+                  <span className="font-display text-lg font-bold">
+                    100% COLD
+                  </span>
+                  <span className="font-digital text-xs text-[#FFD84D]">
+                    250 ML
+                  </span>
+                </div>
+                <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/25">
+                  <div
+                    className="h-full rounded-full bg-[#FFD84D] transition-[width] duration-150"
+                    style={{ width: `${Math.max(6, pourPercent)}%` }}
+                  />
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="relative z-20 flex items-center justify-between text-[11px] font-digital uppercase tracking-[0.2em] text-[#F8F8F0]/70">
+        <div className="relative z-20 flex items-center justify-between text-[11px] font-digital uppercase tracking-[0.2em] text-white/80">
           <span>
             {reducedMotion
               ? "SELECT CHAPTER 01–03 ABOVE"
